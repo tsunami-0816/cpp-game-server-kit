@@ -1,0 +1,73 @@
+{
+  "target": "gateway login TCP 8001 (v2 async EventLoop + ConnectionPool)",
+  "baseline_v1": {
+    "20": 533.4,
+    "50": 536.0
+  },
+  "results": [
+    {
+      "concurrency": 10,
+      "duration_s": 10.0,
+      "total_requests": 12357,
+      "success": 12357,
+      "business_fail": 0,
+      "exception": 0,
+      "error_rate": 0.0,
+      "tps": 1235.7,
+      "avg_rt_ms": 8.08,
+      "p95_rt_ms": 15.08,
+      "max_rt_ms": 73.86
+    },
+    {
+      "concurrency": 20,
+      "duration_s": 10.0,
+      "total_requests": 12855,
+      "success": 12855,
+      "business_fail": 0,
+      "exception": 0,
+      "error_rate": 0.0,
+      "tps": 1285.5,
+      "avg_rt_ms": 15.55,
+      "p95_rt_ms": 29.7,
+      "max_rt_ms": 49.04
+    },
+    {
+      "concurrency": 50,
+      "duration_s": 10.0,
+      "total_requests": 12981,
+      "success": 12981,
+      "business_fail": 0,
+      "exception": 0,
+      "error_rate": 0.0,
+      "tps": 1298.1,
+      "avg_rt_ms": 38.51,
+      "p95_rt_ms": 71.67,
+      "max_rt_ms": 121.5
+    }
+  ],
+  "verdicts": [
+    {
+      "concurrency": 10,
+      "error_rate_zero": true,
+      "avg_lt_50ms": true,
+      "pass": true
+    },
+    {
+      "concurrency": 20,
+      "error_rate_zero": true,
+      "avg_lt_50ms": true,
+      "tps_ge_v1": true,
+      "v1_tps": 533.4,
+      "pass": true
+    },
+    {
+      "concurrency": 50,
+      "error_rate_zero": true,
+      "avg_lt_50ms": true,
+      "tps_ge_v1": true,
+      "v1_tps": 536.0,
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}

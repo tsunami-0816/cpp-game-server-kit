@@ -41,9 +41,13 @@ bool RedisConn::del(const std::string& key) {
     return ok;
 }
 
+std::unique_ptr<RedisConn> makeDefaultRedisConn() {
+    return std::make_unique<RedisConn>("127.0.0.1", 6380);  // 用 6380（6379 被 Windows Redis 占了）
+}
+
 RedisConn& threadLocalRedis() {
-    thread_local RedisConn conn("127.0.0.1", 6380);  // 用 6380（6379 被 Windows Redis 占了）
-    return conn;
+    thread_local std::unique_ptr<RedisConn> conn = makeDefaultRedisConn();
+    return *conn;
 }
 
 }  // namespace db

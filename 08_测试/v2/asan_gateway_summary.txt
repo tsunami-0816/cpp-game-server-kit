@@ -1,0 +1,9 @@
+=== ASan gateway probe rc=0 ===
+[v2_probe] PASS invalid_len_zero_closes | server closed connection
+[v2_probe] PASS invalid_len_too_large_closes | server closed connection
+[v2_probe] PASS malformed_protobuf_closes | server closed connection
+[v2_probe] PASS concurrent_50_short_conn_logins | ok=50/50 errs=[]
+
+[v2_probe] SUMMARY total=10 passed=10 failed=0 -> /mnt/d/lg/project/工作流测试/projects/cpp-game-server-kit/08_测试/v2/gateway_async_probe.json
+=== ASan scan ===
+ASAN_FOUND_ISSUES=0

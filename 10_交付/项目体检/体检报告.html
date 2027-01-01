@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cpp-game-server-kit · AI 求职面试作战台</title>
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search).get('theme');
+        var saved = localStorage.getItem('pg-theme');
+        var t = (p === 'dark' || p === 'light') ? p : (saved === 'dark' || saved === 'light' ? saved : 'light');
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #64748b;
+  --brand: #4f46e5;
+  --brand-soft: #eef2ff;
+  --rose: #e11d48;
+  --rose-soft: #fff1f2;
+  --rose-border: #fecdd3;
+  --emerald: #059669;
+  --emerald-soft: #ecfdf5;
+  --emerald-border: #a7f3d0;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --amber-border: #fde68a;
+  --ide-bg: #0f172a;
+  --ide-bar: #1e293b;
+  --ide-ink: #e2e8f0;
+  --ide-muted: #94a3b8;
+  --ide-border: #334155;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+}
+
+:root[data-theme="dark"] {
+  --bg: #090d16;
+  --surface: #111827;
+  --surface-2: #172033;
+  --border: #1f2a40;
+  --border-strong: #334155;
+  --ink: #f8fafc;
+  --ink-2: #cbd5e1;
+  --ink-3: #94a3b8;
+  --brand: #818cf8;
+  --brand-soft: rgba(99, 102, 241, 0.16);
+  --rose: #fb7185;
+  --rose-soft: rgba(244, 63, 94, 0.14);
+  --rose-border: rgba(244, 63, 94, 0.35);
+  --emerald: #34d399;
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --emerald-border: rgba(16, 185, 129, 0.35);
+  --amber: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --amber-border: rgba(245, 158, 11, 0.35);
+  --ide-bg: #070a12;
+  --ide-bar: #111827;
+  --ide-ink: #e2e8f0;
+  --ide-muted: #64748b;
+  --ide-border: #1f2937;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* ---------- App Shell Topbar ---------- */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.appbar-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand-cluster { display: flex; align-items: center; gap: 10px; }
+.brand-logo { display: block; border-radius: 7px; flex-shrink: 0; }
+.brand-name { font-family: var(--mono); font-weight: 700; font-size: 13px; color: var(--ink); letter-spacing: -0.02em; }
+.brand-sep { color: var(--border-strong); }
+.proj-name { font-weight: 700; font-size: 14.5px; }
+.role-chip {
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-2);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--ink-3);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.tab-badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+}
+.tab-badge.alert { background: var(--rose-soft); color: var(--rose); }
+
+.app-actions { display: flex; align-items: center; gap: 8px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s;
+}
+.btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.btn-primary {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+.btn-primary:hover { opacity: 0.9; background: var(--ink); }
+.btn-brand {
+  background: var(--brand);
+  color: #ffffff;
+  border-color: var(--brand);
+  font-weight: 600;
+}
+.btn-brand:hover { opacity: 0.92; background: var(--brand); }
+.btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+
+/* ---------- Workspace Shell & Status Banner ---------- */
+.shell { max-width: 1320px; margin: 0 auto; padding: 20px 24px 64px; }
+
+.status-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.banner-left { flex: 1; min-width: 280px; }
+.banner-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 5px; }
+.pulse-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--rose-soft);
+  color: var(--rose);
+  border: 1px solid var(--rose-border);
+}
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rose);
+}
+.lens-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+.lens-delta .ok { color: var(--emerald); font-weight: 700; }
+.lens-delta .bad { color: var(--rose); font-weight: 700; }
+.banner-verdict { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+
+.kpi-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+.kpi-chip {
+  min-width: 92px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+.kpi-chip.danger { background: var(--rose-soft); border-color: var(--rose-border); }
+.kpi-val { font-family: var(--mono); font-size: 18px; font-weight: 800; line-height: 1.1; }
+.kpi-chip.danger .kpi-val { color: var(--rose); }
+.kpi-lbl { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
+
+/* ---------- Tab Views ---------- */
+.view-pane { display: none; }
+.view-pane.active { display: block; }
+body.all-views .view-pane { display: block; margin-bottom: 28px; }
+
+.pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.pane-title { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -0.015em; display: flex; align-items: center; gap: 8px; }
+.pane-sub { font-size: 12.5px; color: var(--ink-3); }
+
+/* ---------- VIEW 1: Split-Screen Lie Detector Workbench ---------- */
+.split-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.resume-sheet {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.sheet-toolbar {
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mode-switch {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+}
+.mode-switch button {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.mode-switch button.active { background: var(--ink); color: var(--bg); }
+
+.sheet-body { padding: 18px 20px; }
+.sheet-doc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1.5px solid var(--border);
+  flex-wrap: wrap;
+}
+.sheet-doc-title { font-size: 16px; font-weight: 750; }
+.sheet-doc-stack { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+
+.resume-item {
+  position: relative;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 15px;
+  margin-bottom: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.12s;
+}
+.resume-item:last-child { margin-bottom: 0; }
+.resume-item:hover { border-color: var(--border-strong); }
+.resume-item.selected {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px var(--rose-soft);
+}
+.resume-item.safe.selected {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px var(--emerald-soft);
+}
+.ri-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ri-tag { font-weight: 700; font-size: 13px; color: var(--ink); }
+.ri-lamp {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.ri-lamp.red { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+.ri-lamp.green { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.ri-text { font-size: 13.5px; color: var(--ink-2); }
+.ri-diff-after { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--emerald-border); }
+.resume-sheet.diff-mode .ri-diff-after { display: block; }
+.resume-sheet.diff-mode .ri-claim-wrap { opacity: 0.72; font-size: 12.5px; }
+
+.hl-wavy {
+  background: var(--rose-soft);
+  color: var(--rose);
+  text-decoration: underline wavy var(--rose);
+  text-underline-offset: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+.resume-sheet.diff-mode .hl-wavy { text-decoration: line-through; }
+.hl-good {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  text-decoration: none;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.todo-strip {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.todo-strip strong { color: var(--amber); }
+
+/* Right Pane: IDE Evidence Inspector */
+.ide-inspector {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  position: sticky;
+  top: 72px;
+}
+.ide-chrome {
+  background: var(--ide-bar);
+  color: var(--ide-ink);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--ide-border);
+}
+.ide-dots { display: flex; gap: 6px; }
+.ide-dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.ide-dots i:nth-child(1) { background: #ef4444; }
+.ide-dots i:nth-child(2) { background: #f59e0b; }
+.ide-dots i:nth-child(3) { background: #10b981; }
+.ide-file {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ide-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ide-badge {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(244, 63, 94, 0.22);
+  color: #fda4af;
+  white-space: nowrap;
+}
+.ide-code {
+  margin: 0;
+  padding: 16px 18px;
+  background: var(--ide-bg);
+  color: var(--ide-ink);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--ide-border);
+}
+.ide-body { padding: 16px 18px; }
+.ide-verdict {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--rose-soft);
+  border: 1px solid var(--rose-border);
+  margin-bottom: 12px;
+}
+.ide-verdict-title { font-size: 12px; font-weight: 700; color: var(--rose); margin-bottom: 4px; font-family: var(--mono); }
+.ide-verdict p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.ide-rewrite {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  margin-bottom: 12px;
+}
+.ide-rewrite-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.ide-rewrite-title { font-size: 12px; font-weight: 700; color: var(--emerald); font-family: var(--mono); }
+.ide-rewrite p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.ide-fix {
+  font-size: 13px;
+  color: var(--ink-2);
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.evidence-panel { display: none; }
+.evidence-panel.active { display: block; }
+body.all-views .evidence-panel { display: block; margin-bottom: 16px; }
+
+/* ---------- VIEW 2: 3-Day Rescue Board ---------- */
+.rescue-progress-bar {
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.rescue-progress-fill { height: 100%; width: 0%; background: var(--emerald); transition: width 0.25s; }
+.rescue-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.rescue-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rescue-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.rescue-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--rose); background: var(--rose-soft); padding: 2px 8px; border-radius: 6px; }
+.rescue-effort { font-family: var(--mono); font-size: 11px; color: var(--emerald); background: var(--emerald-soft); padding: 2px 8px; border-radius: 6px; }
+.rescue-title { margin: 0; font-size: 15.5px; font-weight: 700; }
+.rescue-q {
+  font-size: 12.5px;
+  color: var(--ink-2);
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.patch-box {
+  background: var(--ide-bg);
+  color: var(--ide-ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+.check-item input { margin-top: 3px; accent-color: var(--emerald); cursor: pointer; }
+.check-item.done span { text-decoration: line-through; color: var(--ink-3); }
+
+/* ---------- VIEW 3: L1-L3 Grill Flip Cards ---------- */
+.qa-grid { display: flex; flex-direction: column; gap: 14px; }
+.qa-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.qa-front { padding: 18px 20px; cursor: pointer; }
+.qa-front:hover { background: var(--surface-2); }
+.qa-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.qa-lvl { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; color: #fff; }
+.lvl-l1 { background: var(--emerald); }
+.lvl-l2 { background: var(--amber); }
+.lvl-l3 { background: var(--rose); }
+.qa-mod { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.qa-hint { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--brand); }
+.qa-q { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); }
+.qa-back { display: none; padding: 16px 20px 20px; border-top: 1px solid var(--border); background: var(--bg); }
+.qa-card.flipped .qa-back { display: block; }
+.qa-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.qa-box { padding: 14px 16px; border-radius: 10px; font-size: 13.5px; }
+.qa-box.bad { background: var(--rose-soft); border: 1px solid var(--rose-border); }
+.qa-box.good { background: var(--emerald-soft); border: 1px solid var(--emerald-border); }
+.qa-box-lbl { font-family: var(--mono); font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+.qa-box.bad .qa-box-lbl { color: var(--rose); }
+.qa-box.good .qa-box-lbl { color: var(--emerald); }
+.qa-ref { margin-top: 10px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+
+/* ---------- VIEW 4: Pitch Teleprompter & 8-Dim Base ---------- */
+.card-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.pitch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.pitch-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 15px 16px;
+}
+.pitch-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.pitch-dur { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--brand); background: var(--brand-soft); padding: 2px 8px; border-radius: 999px; }
+.pitch-body { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.pitch-anchor { margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+.base-grid { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+.radar-svg { width: 100%; max-width: 380px; height: auto; }
+.radar-ring { fill: none; stroke: var(--border); stroke-width: 1; }
+.radar-axis { stroke: var(--border); stroke-width: 1; }
+.radar-area { fill: rgba(79, 70, 229, 0.14); stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; }
+.radar-label { font-family: var(--mono); font-size: 10.5px; fill: var(--ink-2); }
+.radar-dot { cursor: pointer; stroke: var(--surface); stroke-width: 2; transition: r 0.15s; }
+.radar-dot.tone-crit { fill: var(--rose); }
+.radar-dot.tone-warn { fill: var(--amber); }
+.radar-dot.tone-mid { fill: var(--brand); }
+.radar-dot.tone-ok { fill: var(--emerald); }
+.radar-dot:hover { r: 7; }
+.radar-tip { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); text-align: center; margin-top: 4px; }
+
+.dim-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dim-table th { text-align: left; font-size: 11px; color: var(--ink-3); padding: 0 10px 8px 0; border-bottom: 1px solid var(--border-strong); }
+.dim-table td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--ink-2); }
+.dim-table tr.flash { background: var(--brand-soft); }
+.pill { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.pill-pass { background: var(--emerald-soft); color: var(--emerald); }
+.pill-warn { background: var(--amber-soft); color: var(--amber); }
+.pill-fail { background: var(--rose-soft); color: var(--rose); }
+.pill-muted { background: var(--surface-2); color: var(--ink-3); }
+
+.scope-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; font-size: 12px; color: var(--ink-3); align-items: center; }
+.code-tag { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); color: var(--ink-2); }
+.ref-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.ref-link { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--ink); text-decoration: none; font-size: 13px; }
+.ref-link span { font-family: var(--mono); font-size: 11px; color: var(--brand); }
+.ref-link:hover { border-color: var(--brand); }
+.empty-hint { padding: 14px 16px; border-radius: 10px; border: 1px dashed var(--border-strong); color: var(--ink-3); font-size: 13px; background: var(--surface); }
+
+.footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); flex-wrap: wrap; gap: 10px; }
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  z-index: 60;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 980px) {
+  .split-stage, .rescue-grid, .qa-cols, .pitch-grid, .base-grid { grid-template-columns: 1fr; }
+  .ide-inspector { position: static; }
+  .appbar-inner { padding: 10px 14px; }
+  .shell { padding: 14px; }
+}
+@media print {
+  .appbar, .btn, .mode-switch, .toast, .qa-hint { display: none !important; }
+  .view-pane, .evidence-panel, .qa-card .qa-back { display: block !important; }
+  .split-stage { grid-template-columns: 1fr; }
+  .resume-sheet, .ide-inspector, .rescue-card, .qa-card, .card-panel { box-shadow: none; break-inside: avoid; margin-bottom: 14px; }
+}
+</style>
+</head>
+<body data-project-slug="cpp-game-server-kit">
+  <header class="appbar">
+    <div class="appbar-inner">
+      <div class="brand-cluster">
+        <svg class="brand-logo" viewBox="0 0 128 128" width="26" height="26" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="pg-bg" x1="64" y1="6" x2="64" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222738"/><stop offset="100%" stop-color="#0B0E17"/>
+    </linearGradient>
+    <linearGradient id="pg-wave" x1="22" y1="64" x2="106" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/><stop offset="50%" stop-color="#FBBF24"/><stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#pg-bg)"/>
+  <path d="M22 66H38L50 34L64 94L78 48L88 66H106" stroke="url(#pg-wave)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+        <span class="brand-name">ai-project-grill</span>
+        <span class="brand-sep">/</span>
+        <span class="proj-name">cpp-game-server-kit</span>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="作战台工作区">
+        <button type="button" class="tab-btn active" data-tab="view-lie">简历测谎台 <span class="tab-badge alert">4</span></button>
+        <button type="button" class="tab-btn" data-tab="view-rescue">3 天止血板 <span class="tab-badge" id="rescue-tab-badge">0/3</span></button>
+        <button type="button" class="tab-btn" data-tab="view-qa">L1→L3 拷打舱 <span class="tab-badge">4</span></button>
+        <button type="button" class="tab-btn" data-tab="view-pitch">口述稿与底座</button>
+      </nav>
+
+      <div class="app-actions">
+        <button type="button" class="btn" id="toggle-all-views">全览模式</button>
+        <button type="button" class="btn" id="theme-toggle"><span id="theme-label">暗色终端</span></button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">导出 PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="status-banner">
+      <div class="banner-left">
+        <div class="banner-top">
+          <span class="pulse-pill"><span class="pulse-dot"></span>B 级 · 可过技术面，核心边界需补短板</span>
+          <span class="lens-delta">简历可信度 <span class="ok">86</span> → 源码深挖 <span class="bad">74</span></span>
+          <span class="role-chip">C++ 游戏服务端 / 后端开发（技术面）</span>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">常规工程面 · 2026-12-27 02:58</span>
+        </div>
+        <p class="banner-verdict">简历 13 条声明抽检 12 条能指到源码或原始压测日志，0 条「简历写了代码没有」红灯；项目最大优点是数字全部有原始产物且诚实披露未达标项（M6 调优 +4.6% 未达 1.30、M8 1935 行未达 3000、M5 广播 P99 未验证）。1 条 P1 表述需收紧：简历把 one-loop-per-thread Reactor 作为网关卖点，但 game_gateway 实际在 accept 线程的连接回调里同步阻塞 read（main_gateway.cpp:L56-L106 + TcpServer.cpp:L77-L80），worker EventLoop 只被 echo_server 真正挂载（echo_server.cpp:L43-L71），面试深挖「gateway worker 怎么分发」会穿帮，建议改口径或入队改造。8 维：5 项通过、1 项薄弱（安全工程：硬编码 root 空密码/Redis 无密码/0.0.0.0/单轮 SHA-256/FrameInput 未鉴权，均已在诚实边界与安全报告 P2/P3 deferred 披露）、2 项不适用（无 LLM、无 RAG）。pytest 51 条 49 passed/2 xfailed、P0 7/7、ASan/Valgrind 0 错误、34/34 渗透探针均有日志。</p>
+      </div>
+      <div class="kpi-pills">
+        <div class="kpi-chip danger"><div class="kpi-val">4</div><div class="kpi-lbl">面试必挂红灯</div></div>
+        <div class="kpi-chip"><div class="kpi-val">74%</div><div class="kpi-lbl">技术面通过预测</div></div>
+        <div class="kpi-chip"><div class="kpi-val">5/8</div><div class="kpi-lbl">工程底座达标</div></div>
+      </div>
+    </div>
+
+    <!-- VIEW 1: Linked Split-Screen Lie Detector -->
+    <section class="view-pane active" id="view-lie">
+      <div class="pane-header">
+        <div>
+          <h1 class="pane-title">简历 vs 代码 · 逐句测谎对质台</h1>
+          <span class="pane-sub">点击左侧任意简历条目，右侧 IDE 源码取证窗实时亮出行号实据；右上角可一键切到「防吹牛改写 Diff」</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type='button' class='btn btn-sm btn-brand' data-copy-target='resume-copy-md'>一键复制 Markdown</button>
+          <button type='button' class='btn btn-sm' data-copy-target='resume-copy-plain'>一键复制纯文本</button>
+        </div>
+      </div>
+      <pre id="resume-copy-md" style="display:none">- **简历动作 1 · Reactor 与三进程复用**：net 库实现 epoll LT one-loop-per-thread Reactor 与 round-robin 选 worker（TcpServer.cpp:L77-L79），echo_server 标准用法把连接 Channel 挂到 worker loop（echo_server.cpp:L43-L71）；game_gateway 复用 TcpServer 但当前连接回调在 accept 线程内同步阻塞 read（main_gateway.cpp:L56-L106，TcpServer.cpp:L80 同步调用 onConn_），worker loops 对 gateway 空转；battle 走独立 UDP/KCP（CMakeLists.txt:L85-L86 链接 net 但主路径用 KcpServer）。面试主动说明这是 MVP 简化，下一步把 gateway 改成 Channel 事件驱动 + DB/Redis 异步化。
+- **简历结果 · 测试与 P0 回归**：pytest 收集 51 条：49 passed、2 xfailed、0 failed（full_run_final.log:L7,L21，2 条 xfail 在 test_authz_api.py）；P0 回归子集 7 selected / 7 passed（p0_run_rerun.txt:L17,L25），覆盖登录、建房、进房、MySQL 种子、Redis session、L4 E2E 主链路。
+- **简历结果 · 长连/无锁队列/内存安全/房间**：M1：1000/1000 连接 300.01s 断开 0，RSS 3540→3776KB（+236KB）（m1_stress_echo.log:L5-L16）；M2：push=pop=1,000,000 零丢失、12,204,025 条/s（m2_bench_queue.log:L2-L6，纯内存对账不含写盘）；M3：ASan 三份无错误（asan_summary.txt:L1-L3），Valgrind 三份 definitely lost 0、ERROR SUMMARY 0（vg_summary.txt:L4-L14）；M5：进房 49/49（0.094s）、495 帧/s、重连 1.3ms、CPU 0.3%（perf_room.json:L6-L26），但广播应用层 P99 未验证（perf_room.json:L27）。
+- **诚实边界 · 安全 deferred 项**：安全扫描 P0=0/P1=0，P2×6（Q-017 帧输入未鉴权、Q-022 慢哈希、Q-023 配置硬编码、Q-024 Redis 无密码、Q-025 不可达 CVE、Q-026 0.0.0.0）与 P3×7 全部登记 deferred（安全扫描报告.md 结论节）；渗透探针 34/34 符合预期，其中 P-6 专门复核 FrameInput 无拒绝回包（penetration_probe.log 末段）。面试主动报边界与修复顺序：先给 FrameInput 加 token 校验与房间归属，再换慢哈希、配置环境变量、Redis 密码与绑定 127.0.0.1。
+- **已核验实据**：自研 epoll LT one-loop-per-thread Reactor（EventLoop.cpp:L22-L38 epoll_wait、TcpServer.cpp:L40-L56 worker 线程、L77-L79 round-robin），echo_server 以 Channel 挂载 worker loop（echo_server.cpp:L43-L71），net 静态库被 gateway/battle 链接（CMakeLists.txt:L31-L39,L80-L87）。
+- **已核验实据**：SPSC 无锁环形队列（LockfreeQueue.h:L24-L48 acquire/release 内存序、L55-L56 alignas(64) 防伪共享、L13-L14 concepts 约束），AsyncLogger 后台线程批量 64 条刷盘（AsyncLogger.cpp:L41-L59）；百万条 push/pop 零丢失、12,204,025 条/s（m2_bench_queue.log:L2-L6）。
+- **已核验实据**：网关 TCP+Protobuf：MySQL 预处理语句查用户（MysqlConn.cpp:L28-L40）、Redis session TTL 7200s（main_gateway.cpp:L90-L93）；战斗服 UDP+自研最小 KCP 兼容实现（third_party/kcp/ikcp.c + KcpSession.cpp:L40-L67），房间管理、100ms 协程广播（main_battle.cpp:L42-L70）与断线重连历史回放（L174-L201）。
+- **已核验实据**：四层 pytest 51 条 49 passed/2 xfailed/0 failed（full_run_final.log:L21），P0 回归 7/7（p0_run_rerun.txt:L25）；ASan 零错误、Valgrind definitely lost=0（asan_summary.txt、vg_summary.txt）；渗透 34/34 符合预期（penetration_probe.log）。</pre>
+      <pre id="resume-copy-plain" style="display:none">1. net 库实现 epoll LT one-loop-per-thread Reactor 与 round-robin 选 worker（TcpServer.cpp:L77-L79），echo_server 标准用法把连接 Channel 挂到 worker loop（echo_server.cpp:L43-L71）；game_gateway 复用 TcpServer 但当前连接回调在 accept 线程内同步阻塞 read（main_gateway.cpp:L56-L106，TcpServer.cpp:L80 同步调用 onConn_），worker loops 对 gateway 空转；battle 走独立 UDP/KCP（CMakeLists.txt:L85-L86 链接 net 但主路径用 KcpServer）。面试主动说明这是 MVP 简化，下一步把 gateway 改成 Channel 事件驱动 + DB/Redis 异步化。
+2. pytest 收集 51 条：49 passed、2 xfailed、0 failed（full_run_final.log:L7,L21，2 条 xfail 在 test_authz_api.py）；P0 回归子集 7 selected / 7 passed（p0_run_rerun.txt:L17,L25），覆盖登录、建房、进房、MySQL 种子、Redis session、L4 E2E 主链路。
+3. M1：1000/1000 连接 300.01s 断开 0，RSS 3540→3776KB（+236KB）（m1_stress_echo.log:L5-L16）；M2：push=pop=1,000,000 零丢失、12,204,025 条/s（m2_bench_queue.log:L2-L6，纯内存对账不含写盘）；M3：ASan 三份无错误（asan_summary.txt:L1-L3），Valgrind 三份 definitely lost 0、ERROR SUMMARY 0（vg_summary.txt:L4-L14）；M5：进房 49/49（0.094s）、495 帧/s、重连 1.3ms、CPU 0.3%（perf_room.json:L6-L26），但广播应用层 P99 未验证（perf_room.json:L27）。
+4. 安全扫描 P0=0/P1=0，P2×6（Q-017 帧输入未鉴权、Q-022 慢哈希、Q-023 配置硬编码、Q-024 Redis 无密码、Q-025 不可达 CVE、Q-026 0.0.0.0）与 P3×7 全部登记 deferred（安全扫描报告.md 结论节）；渗透探针 34/34 符合预期，其中 P-6 专门复核 FrameInput 无拒绝回包（penetration_probe.log 末段）。面试主动报边界与修复顺序：先给 FrameInput 加 token 校验与房间归属，再换慢哈希、配置环境变量、Redis 密码与绑定 127.0.0.1。
+5. 自研 epoll LT one-loop-per-thread Reactor（EventLoop.cpp:L22-L38 epoll_wait、TcpServer.cpp:L40-L56 worker 线程、L77-L79 round-robin），echo_server 以 Channel 挂载 worker loop（echo_server.cpp:L43-L71），net 静态库被 gateway/battle 链接（CMakeLists.txt:L31-L39,L80-L87）。
+6. SPSC 无锁环形队列（LockfreeQueue.h:L24-L48 acquire/release 内存序、L55-L56 alignas(64) 防伪共享、L13-L14 concepts 约束），AsyncLogger 后台线程批量 64 条刷盘（AsyncLogger.cpp:L41-L59）；百万条 push/pop 零丢失、12,204,025 条/s（m2_bench_queue.log:L2-L6）。
+7. 网关 TCP+Protobuf：MySQL 预处理语句查用户（MysqlConn.cpp:L28-L40）、Redis session TTL 7200s（main_gateway.cpp:L90-L93）；战斗服 UDP+自研最小 KCP 兼容实现（third_party/kcp/ikcp.c + KcpSession.cpp:L40-L67），房间管理、100ms 协程广播（main_battle.cpp:L42-L70）与断线重连历史回放（L174-L201）。
+8. 四层 pytest 51 条 49 passed/2 xfailed/0 failed（full_run_final.log:L21），P0 回归 7/7（p0_run_rerun.txt:L25）；ASan 零错误、Valgrind definitely lost=0（asan_summary.txt、vg_summary.txt）；渗透 34/34 符合预期（penetration_probe.log）。</pre>
+
+      <div class="split-stage">
+        <div class="resume-sheet" id="resume-sheet">
+          <div class="sheet-toolbar">
+            <span style="font-size:12.5px;font-weight:700;color:var(--ink)">简历项目经历 · 源码测谎视图</span>
+            <div class="mode-switch">
+              <button type="button" class="active" data-sheet-mode="audit">原简历测谎态</button>
+              <button type="button" data-sheet-mode="diff">防吹牛改写 Diff</button>
+            </div>
+          </div>
+          <div class="sheet-body">
+            <div class="sheet-doc-head">
+              <div class="sheet-doc-title">C++ 游戏服务端骨架（epoll Reactor 登录网关 + KCP 帧同步战斗服）</div>
+              <div class="sheet-doc-stack">C++17/20 · epoll LT · 多线程/协程 · SPSC 无锁队列 · Protobuf · MySQL 预编译 · Redis · UDP/KCP · ASan/Valgrind · pytest</div>
+            </div>
+            <div class="resume-item selected" data-ev-id="ev-0">  <div class="ri-top">    <span class="ri-tag">简历动作 1 · Reactor 与三进程复用</span>    <span class="ri-lamp red">● 表述需收紧（非吹牛）</span>  </div>  <div class="ri-claim-wrap"><div class="ri-text">基于 epoll LT 手写 one-loop-per-thread Reactor（EventLoop/TcpServer/Channel/Buffer），worker 线程 round-robin，同一份 net 库复用给 echo、gateway、battle 三个进程。</div></div>  <div class="ri-diff-after"><div style="font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--emerald);margin-bottom:3px">AFTER · 防吹牛实据版</div><div class="ri-text">net 库实现 epoll LT one-loop-per-thread Reactor 与 round-robin 选 worker（TcpServer.cpp:L77-L79），echo_server 标准用法把连接 Channel 挂到 worker loop（echo_server.cpp:L43-L71）；game_gateway 复用 TcpServer 但当前连接回调在 accept 线程内同步阻塞 read（main_gateway.cpp:L56-L106，TcpServer.cpp:L80 同步调用 onConn_），worker loops 对 gateway 空转；battle 走独立 UDP/KCP（CMakeLists.txt:L85-L86 链接 net 但主路径用 KcpServer）。面试主动说明这是 MVP 简化，下一步把 gateway 改成 Channel 事件驱动 + DB/Redis 异步化。</div></div></div><div class="resume-item" data-ev-id="ev-1">  <div class="ri-top">    <span class="ri-tag">简历结果 · 测试与 P0 回归</span>    <span class="ri-lamp red">● 核验通过</span>  </div>  <div class="ri-claim-wrap"><div class="ri-text">用例 51 条：0 failed；P0 7/7。搭四层 pytest 框架（L1/L2/L3/L4）加 7 条 P0 回归</div></div>  <div class="ri-diff-after"><div style="font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--emerald);margin-bottom:3px">AFTER · 防吹牛实据版</div><div class="ri-text">pytest 收集 51 条：49 passed、2 xfailed、0 failed（full_run_final.log:L7,L21，2 条 xfail 在 test_authz_api.py）；P0 回归子集 7 selected / 7 passed（p0_run_rerun.txt:L17,L25），覆盖登录、建房、进房、MySQL 种子、Redis session、L4 E2E 主链路。</div></div></div><div class="resume-item" data-ev-id="ev-2">  <div class="ri-top">    <span class="ri-tag">简历结果 · 长连/无锁队列/内存安全/房间</span>    <span class="ri-lamp red">● 核验通过</span>  </div>  <div class="ri-claim-wrap"><div class="ri-text">1000 连接 300s 断开 0、RSS +236KB；队列百万条零丢失 1220 万条/s；ASan 零 error、Valgrind definitely lost=0；49/49 进房、重连 1.3ms、CPU 0.3%</div></div>  <div class="ri-diff-after"><div style="font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--emerald);margin-bottom:3px">AFTER · 防吹牛实据版</div><div class="ri-text">M1：1000/1000 连接 300.01s 断开 0，RSS 3540→3776KB（+236KB）（m1_stress_echo.log:L5-L16）；M2：push=pop=1,000,000 零丢失、12,204,025 条/s（m2_bench_queue.log:L2-L6，纯内存对账不含写盘）；M3：ASan 三份无错误（asan_summary.txt:L1-L3），Valgrind 三份 definitely lost 0、ERROR SUMMARY 0（vg_summary.txt:L4-L14）；M5：进房 49/49（0.094s）、495 帧/s、重连 1.3ms、CPU 0.3%（perf_room.json:L6-L26），但广播应用层 P99 未验证（perf_room.json:L27）。</div></div></div><div class="resume-item" data-ev-id="ev-3">  <div class="ri-top">    <span class="ri-tag">诚实边界 · 安全 deferred 项</span>    <span class="ri-lamp red">● P3 提示（非红灯）</span>  </div>  <div class="ri-claim-wrap"><div class="ri-text">安全侧 deferred：FrameInput 入口未鉴权与归属校验、密码单轮 SHA-256、连接参数硬编码源码、Redis 无密码、服务监听 0.0.0.0、成员表不去重。</div></div>  <div class="ri-diff-after"><div style="font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--emerald);margin-bottom:3px">AFTER · 防吹牛实据版</div><div class="ri-text">安全扫描 P0=0/P1=0，P2×6（Q-017 帧输入未鉴权、Q-022 慢哈希、Q-023 配置硬编码、Q-024 Redis 无密码、Q-025 不可达 CVE、Q-026 0.0.0.0）与 P3×7 全部登记 deferred（安全扫描报告.md 结论节）；渗透探针 34/34 符合预期，其中 P-6 专门复核 FrameInput 无拒绝回包（penetration_probe.log 末段）。面试主动报边界与修复顺序：先给 FrameInput 加 token 校验与房间归属，再换慢哈希、配置环境变量、Redis 密码与绑定 127.0.0.1。</div></div></div><div class="resume-item safe" data-ev-id="ev-safe-0">  <div class="ri-top">    <span class="ri-tag">真实可写条目 #1</span>    <span class="ri-lamp green">✓ 代码已核验</span>  </div>  <div class="ri-text">自研 epoll LT one-loop-per-thread Reactor（EventLoop.cpp:L22-L38 epoll_wait、TcpServer.cpp:L40-L56 worker 线程、L77-L79 round-robin），echo_server 以 Channel 挂载 worker loop（echo_server.cpp:L43-L71），net 静态库被 gateway/battle 链接（CMakeLists.txt:L31-L39,L80-L87）。</div></div><div class="resume-item safe" data-ev-id="ev-safe-1">  <div class="ri-top">    <span class="ri-tag">真实可写条目 #2</span>    <span class="ri-lamp green">✓ 代码已核验</span>  </div>  <div class="ri-text">SPSC 无锁环形队列（LockfreeQueue.h:L24-L48 acquire/release 内存序、L55-L56 alignas(64) 防伪共享、L13-L14 concepts 约束），AsyncLogger 后台线程批量 64 条刷盘（AsyncLogger.cpp:L41-L59）；百万条 push/pop 零丢失、12,204,025 条/s（m2_bench_queue.log:L2-L6）。</div></div><div class="resume-item safe" data-ev-id="ev-safe-2">  <div class="ri-top">    <span class="ri-tag">真实可写条目 #3</span>    <span class="ri-lamp green">✓ 代码已核验</span>  </div>  <div class="ri-text">网关 TCP+Protobuf：MySQL 预处理语句查用户（MysqlConn.cpp:L28-L40）、Redis session TTL 7200s（main_gateway.cpp:L90-L93）；战斗服 UDP+自研最小 KCP 兼容实现（third_party/kcp/ikcp.c + KcpSession.cpp:L40-L67），房间管理、100ms 协程广播（main_battle.cpp:L42-L70）与断线重连历史回放（L174-L201）。</div></div><div class="resume-item safe" data-ev-id="ev-safe-3">  <div class="ri-top">    <span class="ri-tag">真实可写条目 #4</span>    <span class="ri-lamp green">✓ 代码已核验</span>  </div>  <div class="ri-text">四层 pytest 51 条 49 passed/2 xfailed/0 failed（full_run_final.log:L21），P0 回归 7/7（p0_run_rerun.txt:L25）；ASan 零错误、Valgrind definitely lost=0（asan_summary.txt、vg_summary.txt）；渗透 34/34 符合预期（penetration_probe.log）。</div></div>
+            <div class="todo-strip"><strong>暂不可写（须先改代码，禁直接照抄）：</strong><div style='margin-top:4px'>• [暂不可写·需先改代码] 若要写「gateway 全异步 Reactor 处理连接」，需先把 main_gateway.cpp:L56-L106 的阻塞回调改为 Channel 事件驱动并将 MySQL/Redis 调用异步化或加连接池。</div><div style='margin-top:4px'>• [暂不可写·需先补验证] 若要写「KCP 弱网可靠传输」，需补丢包/乱序/延迟注入端到端测试（当前 Q-020 未验证，ARQ 与滑动窗口仅代码层）。</div><div style='margin-top:4px'>• [暂不可写·需先补代码] 若要写「帧输入安全鉴权」，需先给 FrameInput（main_battle.cpp:L163-L172）加 token 与房间成员归属校验并复跑渗透 P-6（当前 Q-017 P2 deferred）。</div></div>
+          </div>
+        </div>
+
+        <div class="ide-inspector">
+          <div class="evidence-panel active" id="ev-0">  <div class="ide-chrome">    <div class="ide-dots"><i></i><i></i><i></i></div>    <div class="ide-file">src/gateway/main_gateway.cpp:L56-L106 · src/net/TcpServer.cpp:L61-L82 · src/tools/echo_server.cpp:L43-L71</div>    <span class="ide-badge">源码测谎仪 · 表述需收紧（非吹牛）</span>  </div>  <pre class="ide-code"># src/net/TcpServer.cpp:L77-L81（accept 线程同步调回调）
+77 |         // round-robin 选 worker loop
+78 |         int idx = next_round_robin_.fetch_add(1) % worker_num_;
+79 |         EventLoop* loop = worker_loops_[idx].get();
+80 |         if (onConn_) onConn_(cfd, loop);
+
+# src/gateway/main_gateway.cpp:L56-L60（回调内阻塞读，未用 loop）
+56 |     server.setConnCallback([](int client_fd, EventLoop* loop) {
+57 |         std::cout &lt;&lt; &quot;[gateway] new conn fd=&quot; &lt;&lt; client_fd &lt;&lt; std::endl;
+58 |         char buf[4096];
+59 |         while (true) {
+60 |             ssize_t n = ::read(client_fd, buf, sizeof(buf));</pre>  <div class="ide-body">    <div class="ide-verdict">      <div class="ide-verdict-title">打脸实据 · Reactor 库真实存在且 echo 全异步使用，但 gateway 主链路是 accept 线程同步阻塞回调，worker loop 未承载它</div>      <p>TcpServer::acceptLoop 在 L80 直接在 accept 主线程执行 onConn_(cfd, loop)；gateway 回调 main_gateway.cpp:L59-L105 是 while(true) 阻塞 read 循环且未使用传入的 loop 参数、未创建 Channel，导致 acceptLoop 被单连接占住，worker EventLoop（TcpServer.cpp:L52-L56 启动）不处理 gateway 连接。echo_server.cpp:L43-L71 才是 Reactor 的正确落地。简历这句对 net 库本身成立，但容易让面试官以为 gateway 已跑在 worker Reactor 上。</p>    </div>    <div class="ide-rewrite">  <div class="ide-rewrite-head">    <span class="ide-rewrite-title">防吹牛改写建议（绿字换实据）</span>    <button type="button" class="btn btn-sm" data-copy-text="net 库实现 epoll LT one-loop-per-thread Reactor 与 round-robin 选 worker（TcpServer.cpp:L77-L79），echo_server 标准用法把连接 Channel 挂到 worker loop（echo_server.cpp:L43-L71）；game_gateway 复用 TcpServer 但当前连接回调在 accept 线程内同步阻塞 read（main_gateway.cpp:L56-L106，TcpServer.cpp:L80 同步调用 onConn_），worker loops 对 gateway 空转；battle 走独立 UDP/KCP（CMakeLists.txt:L85-L86 链接 net 但主路径用 KcpServer）。面试主动说明这是 MVP 简化，下一步把 gateway 改成 Channel 事件驱动 + DB/Redis 异步化。">复制该条</button>  </div>  <p>net 库实现 epoll LT one-loop-per-thread Reactor 与 round-robin 选 worker（TcpServer.cpp:L77-L79），echo_server 标准用法把连接 Channel 挂到 worker loop（echo_server.cpp:L43-L71）；game_gateway 复用 TcpServer 但当前连接回调在 accept 线程内同步阻塞 read（main_gateway.cpp:L56-L106，TcpServer.cpp:L80 同步调用 onConn_），worker loops 对 gateway 空转；battle 走独立 UDP/KCP（CMakeLists.txt:L85-L86 链接 net 但主路径用 KcpServer）。面试主动说明这是 MVP 简化，下一步把 gateway 改成 Channel 事件驱动 + DB/Redis 异步化。</p></div>    <div class="ide-fix"><strong>面试止损与补洞：</strong>面试口径：Reactor 是自研 net 库且 echo 压测链路真实使用；gateway 为快速打通登录用了阻塞回调，是已知技术债（诚实边界已写 DB/Redis 同步阻塞、无连接池），不要声称 gateway 已全异步。</div>  </div></div><div class="evidence-panel" id="ev-1">  <div class="ide-chrome">    <div class="ide-dots"><i></i><i></i><i></i></div>    <div class="ide-file">08_测试/qa-automation/reports/full_run_final.log:L7-L21 · 08_测试/qa-automation/reports/p0_run_rerun.txt:L1-L27</div>    <span class="ide-badge">源码测谎仪 · 核验通过</span>  </div>  <pre class="ide-code"># full_run_final.log:L7,L21
+ 7 | collected 51 items
+21 | ======================== 49 passed, 2 xfailed in 5.78s =========================
+
+# p0_run_rerun.txt:L17,L25
+17 | collected 51 items / 44 deselected / 7 selected
+25 | ======================= 7 passed, 44 deselected in 2.54s =======================</pre>  <div class="ide-body">    <div class="ide-verdict">      <div class="ide-verdict-title">打脸实据 · 51 条用例 49 passed/2 xfailed/0 failed，P0 7/7，原始日志可查</div>      <p>reports/full_run_final.log:L9-L19 列出 10 个测试文件分层执行结果，L14 test_authz_api.py 为 `..xx`（2 条 xfail）；p0_run_rerun.txt:L1-L8 列出 P0-001~007 台账，L27 exit=0。</p>    </div>    <div class="ide-rewrite">  <div class="ide-rewrite-head">    <span class="ide-rewrite-title">防吹牛改写建议（绿字换实据）</span>    <button type="button" class="btn btn-sm" data-copy-text="pytest 收集 51 条：49 passed、2 xfailed、0 failed（full_run_final.log:L7,L21，2 条 xfail 在 test_authz_api.py）；P0 回归子集 7 selected / 7 passed（p0_run_rerun.txt:L17,L25），覆盖登录、建房、进房、MySQL 种子、Redis session、L4 E2E 主链路。">复制该条</button>  </div>  <p>pytest 收集 51 条：49 passed、2 xfailed、0 failed（full_run_final.log:L7,L21，2 条 xfail 在 test_authz_api.py）；P0 回归子集 7 selected / 7 passed（p0_run_rerun.txt:L17,L25），覆盖登录、建房、进房、MySQL 种子、Redis session、L4 E2E 主链路。</p></div>    <div class="ide-fix"><strong>面试止损与补洞：</strong>被问 xfail 是什么：答是授权用例中 2 条预期失败（已知边界 Q-017 等），用 xfail 标记而非伪装通过，是诚实测试口径。</div>  </div></div><div class="evidence-panel" id="ev-2">  <div class="ide-chrome">    <div class="ide-dots"><i></i><i></i><i></i></div>    <div class="ide-file">08_测试/qa-automation/reports/m1_stress_echo.log:L1-L17 · m2_bench_queue.log:L1-L7 · perf_room.json:L1-L28 · vg_summary.txt:L1-L15</div>    <span class="ide-badge">源码测谎仪 · 核验通过</span>  </div>  <pre class="ide-code"># m1_stress_echo.log:L5-L16
+ 5 | 成功连接: 1000
+ 6 | 中途断开: 0
+15 | server RSS_after=3776KB
+16 | server RSS_delta=236KB
+
+# perf_room.json:L19-L27
+19 |   &quot;reconnect&quot;: { &quot;code&quot;: 0, &quot;recovery_ms&quot;: 1.3 },
+23 |   &quot;cpu&quot;: { &quot;before&quot;: &quot;0.2    4&quot;, &quot;during/after&quot;: &quot;0.3    4&quot; },
+27 |   &quot;boundary&quot;: &quot;广播应用层 P99 延迟：裸 UDP 客户端只见 KCP 封装段，无法解出应用层帧时间戳，未验证。&quot;</pre>  <div class="ide-body">    <div class="ide-verdict">      <div class="ide-verdict-title">打脸实据 · M1/M2/M3/M5 数字均有原始日志，且未验证边界一并记录</div>      <p>四份原始产物与基线指标验证表 M1/M2/M3/M5 行（基线表 L9-L13）一致；M6 调优比值 1.046 未达 1.30（基线表 L14）、M8 1935 行未达 3000（L16）也如实记为技术债。</p>    </div>    <div class="ide-rewrite">  <div class="ide-rewrite-head">    <span class="ide-rewrite-title">防吹牛改写建议（绿字换实据）</span>    <button type="button" class="btn btn-sm" data-copy-text="M1：1000/1000 连接 300.01s 断开 0，RSS 3540→3776KB（+236KB）（m1_stress_echo.log:L5-L16）；M2：push=pop=1,000,000 零丢失、12,204,025 条/s（m2_bench_queue.log:L2-L6，纯内存对账不含写盘）；M3：ASan 三份无错误（asan_summary.txt:L1-L3），Valgrind 三份 definitely lost 0、ERROR SUMMARY 0（vg_summary.txt:L4-L14）；M5：进房 49/49（0.094s）、495 帧/s、重连 1.3ms、CPU 0.3%（perf_room.json:L6-L26），但广播应用层 P99 未验证（perf_room.json:L27）。">复制该条</button>  </div>  <p>M1：1000/1000 连接 300.01s 断开 0，RSS 3540→3776KB（+236KB）（m1_stress_echo.log:L5-L16）；M2：push=pop=1,000,000 零丢失、12,204,025 条/s（m2_bench_queue.log:L2-L6，纯内存对账不含写盘）；M3：ASan 三份无错误（asan_summary.txt:L1-L3），Valgrind 三份 definitely lost 0、ERROR SUMMARY 0（vg_summary.txt:L4-L14）；M5：进房 49/49（0.094s）、495 帧/s、重连 1.3ms、CPU 0.3%（perf_room.json:L6-L26），但广播应用层 P99 未验证（perf_room.json:L27）。</p></div>    <div class="ide-fix"><strong>面试止损与补洞：</strong>所有性能数字带环境限定：WSL2 本机回环、Python/C++ 自研客户端、非生产容量；M2 是纯内存 SPSC 对账，不含后台写盘计时。</div>  </div></div><div class="evidence-panel" id="ev-3">  <div class="ide-chrome">    <div class="ide-dots"><i></i><i></i><i></i></div>    <div class="ide-file">src/battle/main_battle.cpp:L163-L172 · src/db/MysqlConn.cpp:L84-L88 · 08.5_安全扫描/evidence/penetration_probe.log</div>    <span class="ide-badge">源码测谎仪 · P3 提示（非红灯）</span>  </div>  <pre class="ide-code"># src/battle/main_battle.cpp:L163-L172（FrameInput 无 checkToken）
+163 |         } else if (msgType == 5 &amp;&amp; frameIn.ParseFromArray(pbData, pbLen)) {
+164 |             // FrameInput：存到房间历史（保留最近 100 条）
+165 |             std::lock_guard&lt;std::mutex&gt; lk(g_roomsMutex);
+166 |             auto it = g_rooms.find(frameIn.room_id());
+167 |             if (it != g_rooms.end()) {
+168 |                 it-&gt;second.history.push_back(frameIn);
+169 |                 if (it-&gt;second.history.size() &gt; 100) {
+170 |                     it-&gt;second.history.erase(it-&gt;second.history.begin());
+171 |                 }
+172 |             }</pre>  <div class="ide-body">    <div class="ide-verdict">      <div class="ide-verdict-title">打脸实据 · FrameInput 未鉴权、硬编码连接参数、Redis 无密码、单轮 SHA-256 均已披露且渗透实测，不是隐瞒红灯</div>      <p>main_battle.cpp:L163-L172 FrameInput 分支确实未调 checkToken（对比建房 L112、进房 L138、重连 L176 都有校验）；MysqlConn.cpp:L86 thread_local 连接硬编码 root 空密码；gateway main_gateway.cpp:L108 与 battle main_battle.cpp:L205 监听 0.0.0.0；gateway L85 为 salt+单轮 SHA-256。这些与简历诚实边界、安全报告完全一致，属已知技术债而非简历虚构。</p>    </div>    <div class="ide-rewrite">  <div class="ide-rewrite-head">    <span class="ide-rewrite-title">防吹牛改写建议（绿字换实据）</span>    <button type="button" class="btn btn-sm" data-copy-text="安全扫描 P0=0/P1=0，P2×6（Q-017 帧输入未鉴权、Q-022 慢哈希、Q-023 配置硬编码、Q-024 Redis 无密码、Q-025 不可达 CVE、Q-026 0.0.0.0）与 P3×7 全部登记 deferred（安全扫描报告.md 结论节）；渗透探针 34/34 符合预期，其中 P-6 专门复核 FrameInput 无拒绝回包（penetration_probe.log 末段）。面试主动报边界与修复顺序：先给 FrameInput 加 token 校验与房间归属，再换慢哈希、配置环境变量、Redis 密码与绑定 127.0.0.1。">复制该条</button>  </div>  <p>安全扫描 P0=0/P1=0，P2×6（Q-017 帧输入未鉴权、Q-022 慢哈希、Q-023 配置硬编码、Q-024 Redis 无密码、Q-025 不可达 CVE、Q-026 0.0.0.0）与 P3×7 全部登记 deferred（安全扫描报告.md 结论节）；渗透探针 34/34 符合预期，其中 P-6 专门复核 FrameInput 无拒绝回包（penetration_probe.log 末段）。面试主动报边界与修复顺序：先给 FrameInput 加 token 校验与房间归属，再换慢哈希、配置环境变量、Redis 密码与绑定 127.0.0.1。</p></div>    <div class="ide-fix"><strong>面试止损与补洞：</strong>被问「为什么 FrameInput 不鉴权」：如实答协议帧缺 token 字段、内网 demo 定位，Q-017 维持 P2 deferred；修复方案是帧头带 session token 并校验 sess-&gt;uid 与 room 成员归属，不要声称已修。</div>  </div></div><div class="evidence-panel" id="ev-safe-0">  <div class="ide-chrome">    <div class="ide-dots"><i></i><i></i><i></i></div>    <div class="ide-file">EventLoop.cpp:L22-L38 · TcpServer.cpp:L40-L56</div>    <span class="ide-badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7">✓ 源码已核验</span>  </div>  <div class="ide-body">    <div class="ide-rewrite">      <div class="ide-rewrite-head">        <span class="ide-rewrite-title">可放心写入简历并迎接深挖</span>        <button type="button" class="btn btn-sm" data-copy-text="自研 epoll LT one-loop-per-thread Reactor（EventLoop.cpp:L22-L38 epoll_wait、TcpServer.cpp:L40-L56 worker 线程、L77-L79 round-robin），echo_server 以 Channel 挂载 worker loop（echo_server.cpp:L43-L71），net 静态库被 gateway/battle 链接（CMakeLists.txt:L31-L39,L80-L87）。">复制该条</button>      </div>      <p>自研 epoll LT one-loop-per-thread Reactor（EventLoop.cpp:L22-L38 epoll_wait、TcpServer.cpp:L40-L56 worker 线程、L77-L79 round-robin），echo_server 以 Channel 挂载 worker loop（echo_server.cpp:L43-L71），net 静态库被 gateway/battle 链接（CMakeLists.txt:L31-L39,L80-L87）。</p>    </div>    <div class="ide-fix"><strong>面试准备提示：</strong>这条描述与本地代码实现一致，建议面试前重点回读 <code>EventLoop.cpp:L22-L38 · TcpServer.cpp:L40-L56</code> 并在 L1→L3 拷打舱演练边界追问。</div>  </div></div><div class="evidence-panel" id="ev-safe-1">  <div class="ide-chrome">    <div class="ide-dots"><i></i><i></i><i></i></div>    <div class="ide-file">LockfreeQueue.h:L24-L48 · AsyncLogger.cpp:L41-L59</div>    <span class="ide-badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7">✓ 源码已核验</span>  </div>  <div class="ide-body">    <div class="ide-rewrite">      <div class="ide-rewrite-head">        <span class="ide-rewrite-title">可放心写入简历并迎接深挖</span>        <button type="button" class="btn btn-sm" data-copy-text="SPSC 无锁环形队列（LockfreeQueue.h:L24-L48 acquire/release 内存序、L55-L56 alignas(64) 防伪共享、L13-L14 concepts 约束），AsyncLogger 后台线程批量 64 条刷盘（AsyncLogger.cpp:L41-L59）；百万条 push/pop 零丢失、12,204,025 条/s（m2_bench_queue.log:L2-L6）。">复制该条</button>      </div>      <p>SPSC 无锁环形队列（LockfreeQueue.h:L24-L48 acquire/release 内存序、L55-L56 alignas(64) 防伪共享、L13-L14 concepts 约束），AsyncLogger 后台线程批量 64 条刷盘（AsyncLogger.cpp:L41-L59）；百万条 push/pop 零丢失、12,204,025 条/s（m2_bench_queue.log:L2-L6）。</p>    </div>    <div class="ide-fix"><strong>面试准备提示：</strong>这条描述与本地代码实现一致，建议面试前重点回读 <code>LockfreeQueue.h:L24-L48 · AsyncLogger.cpp:L41-L59</code> 并在 L1→L3 拷打舱演练边界追问。</div>  </div></div><div class="evidence-panel" id="ev-safe-2">  <div class="ide-chrome">    <div class="ide-dots"><i></i><i></i><i></i></div>    <div class="ide-file">MysqlConn.cpp:L28-L40 · main_gateway.cpp:L90-L93</div>    <span class="ide-badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7">✓ 源码已核验</span>  </div>  <div class="ide-body">    <div class="ide-rewrite">      <div class="ide-rewrite-head">        <span class="ide-rewrite-title">可放心写入简历并迎接深挖</span>        <button type="button" class="btn btn-sm" data-copy-text="网关 TCP+Protobuf：MySQL 预处理语句查用户（MysqlConn.cpp:L28-L40）、Redis session TTL 7200s（main_gateway.cpp:L90-L93）；战斗服 UDP+自研最小 KCP 兼容实现（third_party/kcp/ikcp.c + KcpSession.cpp:L40-L67），房间管理、100ms 协程广播（main_battle.cpp:L42-L70）与断线重连历史回放（L174-L201）。">复制该条</button>      </div>      <p>网关 TCP+Protobuf：MySQL 预处理语句查用户（MysqlConn.cpp:L28-L40）、Redis session TTL 7200s（main_gateway.cpp:L90-L93）；战斗服 UDP+自研最小 KCP 兼容实现（third_party/kcp/ikcp.c + KcpSession.cpp:L40-L67），房间管理、100ms 协程广播（main_battle.cpp:L42-L70）与断线重连历史回放（L174-L201）。</p>    </div>    <div class="ide-fix"><strong>面试准备提示：</strong>这条描述与本地代码实现一致，建议面试前重点回读 <code>MysqlConn.cpp:L28-L40 · main_gateway.cpp:L90-L93</code> 并在 L1→L3 拷打舱演练边界追问。</div>  </div></div><div class="evidence-panel" id="ev-safe-3">  <div class="ide-chrome">    <div class="ide-dots"><i></i><i></i><i></i></div>    <div class="ide-file">full_run_final.log:L21 · p0_run_rerun.txt:L25</div>    <span class="ide-badge" style="background:rgba(16,185,129,0.2);color:#6ee7b7">✓ 源码已核验</span>  </div>  <div class="ide-body">    <div class="ide-rewrite">      <div class="ide-rewrite-head">        <span class="ide-rewrite-title">可放心写入简历并迎接深挖</span>        <button type="button" class="btn btn-sm" data-copy-text="四层 pytest 51 条 49 passed/2 xfailed/0 failed（full_run_final.log:L21），P0 回归 7/7（p0_run_rerun.txt:L25）；ASan 零错误、Valgrind definitely lost=0（asan_summary.txt、vg_summary.txt）；渗透 34/34 符合预期（penetration_probe.log）。">复制该条</button>      </div>      <p>四层 pytest 51 条 49 passed/2 xfailed/0 failed（full_run_final.log:L21），P0 回归 7/7（p0_run_rerun.txt:L25）；ASan 零错误、Valgrind definitely lost=0（asan_summary.txt、vg_summary.txt）；渗透 34/34 符合预期（penetration_probe.log）。</p>    </div>    <div class="ide-fix"><strong>面试准备提示：</strong>这条描述与本地代码实现一致，建议面试前重点回读 <code>full_run_final.log:L21 · p0_run_rerun.txt:L25</code> 并在 L1→L3 拷打舱演练边界追问。</div>  </div></div>
+          <div style="padding:10px 18px 14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface-2)">
+            <span style="font-size:12px;color:var(--ink-3)">不修 49 个杂项 Bug，面试前只锁死 3 个必问硬伤</span>
+            <button type="button" class="btn btn-sm btn-primary" data-jump-tab="view-rescue">去 3 天止血板修硬伤 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: 3-Day Rescue Board -->
+    <section class="view-pane" id="view-rescue">
+      <div class="pane-header">
+        <div>
+          <h2 class="pane-title">面试前 3 天抢救清单 · 只锁 3 个必问硬伤</h2>
+          <span class="pane-sub" id="rescue-progress">已完成 0 项（自动保存在本地浏览器）</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-primary" data-jump-tab="view-qa">下一步：进 L1→L3 拷打舱 →</button>
+      </div>
+      <div class="rescue-progress-bar"><div class="rescue-progress-fill" id="rescue-progress-fill"></div></div>
+      <div class="rescue-grid">
+        <div class="rescue-card">  <div class="rescue-top"><span class="rescue-tag">口径 01 · 必改</span><span class="rescue-effort">约 30 分钟</span></div>  <h3 class="rescue-title">Reactor 卖点收口：分清 echo 全异步与 gateway 阻塞回调，准备改造方案</h3>  <div class="rescue-q"><strong>面试官高频问法：</strong>你说 one-loop-per-thread Reactor，gateway 的连接是怎么分发到 worker 线程的？</div><div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">最小补丁指引</span><button type="button" class="btn btn-sm" data-copy-text="背诵口径：net 库的 Reactor 与 round-robin 在 TcpServer 里真实实现，echo_server 是标准用法（建 Channel、挂 worker loop、EPOLLIN 回调）；gateway 为打通登录用了 accept 线程内阻塞 read 的简化回调，worker loops 对它空转，这是已登记技术债。改造方案：gateway 仿 echo 建 Channel 挂 loop，MySQL/Redis 调用改异步或连接池（当前 MysqlConn.cpp:L84-L88 为 thread_local 同步连接）。">复制补丁</button></div><pre class="patch-box">背诵口径：net 库的 Reactor 与 round-robin 在 TcpServer 里真实实现，echo_server 是标准用法（建 Channel、挂 worker loop、EPOLLIN 回调）；gateway 为打通登录用了 accept 线程内阻塞 read 的简化回调，worker loops 对它空转，这是已登记技术债。改造方案：gateway 仿 echo 建 Channel 挂 loop，MySQL/Redis 调用改异步或连接池（当前 MysqlConn.cpp:L84-L88 为 thread_local 同步连接）。</pre></div><label class="check-item">  <input type="checkbox" class="rescue-check" data-task-id="t_9e5a1dd05c" />  <div><span>对照三个文件把「库能力 vs 进程落地」边界讲清</span> <span class="code-tag">05_代码/backend/src/gateway/main_gateway.cpp:L56-L106</span></div></label></div><div class="rescue-card">  <div class="rescue-top"><span class="rescue-tag">口径 02 · 必背</span><span class="rescue-effort">约 20 分钟</span></div>  <h3 class="rescue-title">安全 deferred 清单与修复顺序，主动说不装零风险</h3>  <div class="rescue-q"><strong>面试官高频问法：</strong>你这游戏服有哪些安全问题？FrameInput 为什么不鉴权？</div><div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">最小补丁指引</span><button type="button" class="btn btn-sm" data-copy-text="答：P0/P1=0，P2×6/P3×7 全部 deferred 留台账；重点五项——FrameInput 无 token 与归属校验（Q-017，P-6 实测）、单轮 SHA-256（Q-022，应换 bcrypt/argon2）、配置硬编码（Q-023）、Redis 无密码（Q-024，仅绑 127.0.0.1:6380）、0.0.0.0 监听（Q-026）。修复顺序：帧鉴权 → 慢哈希 → 配置环境变量 → Redis 密码/绑定 → 监听地址收敛。">复制补丁</button></div><pre class="patch-box">答：P0/P1=0，P2×6/P3×7 全部 deferred 留台账；重点五项——FrameInput 无 token 与归属校验（Q-017，P-6 实测）、单轮 SHA-256（Q-022，应换 bcrypt/argon2）、配置硬编码（Q-023）、Redis 无密码（Q-024，仅绑 127.0.0.1:6380）、0.0.0.0 监听（Q-026）。修复顺序：帧鉴权 → 慢哈希 → 配置环境变量 → Redis 密码/绑定 → 监听地址收敛。</pre></div><label class="check-item">  <input type="checkbox" class="rescue-check" data-task-id="t_11a2eed7ff" />  <div><span>背熟 Q-017/Q-022~026 编号与现象，别把 deferred 说成已修复</span> <span class="code-tag">08.5_安全扫描/docs/安全扫描报告.md</span></div></label></div><div class="rescue-card">  <div class="rescue-top"><span class="rescue-tag">口径 03 · 必带</span><span class="rescue-effort">约 25 分钟</span></div>  <h3 class="rescue-title">数字出处表 + 未验证/未达标项主动先说</h3>  <div class="rescue-q"><strong>面试官高频问法：</strong>1220 万条/s 和 701 TPS 怎么测的？有什么没达标？</div><div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">最小补丁指引</span><button type="button" class="btn btn-sm" data-copy-text="先限定环境：WSL2 Ubuntu-22.04 本机回环、16GB、Python 多线程与自研 C++ 客户端，非生产容量。数字出处：M1 m1_stress_echo.log、M2 m2_bench_queue.log（纯内存对账不含写盘）、M4 perf_login.json（10/20/50 并发 701.9/533.4/536.0，20 后见顶约 530）、M5 perf_room.json（P99 未验证）。未达标主动报：M6 调优仅 +4.6% 未到 1.30（Q-001）、M8 1935 行未到 3000（Q-002）、KCP 未做丢包注入端到端（Q-020）。">复制补丁</button></div><pre class="patch-box">先限定环境：WSL2 Ubuntu-22.04 本机回环、16GB、Python 多线程与自研 C++ 客户端，非生产容量。数字出处：M1 m1_stress_echo.log、M2 m2_bench_queue.log（纯内存对账不含写盘）、M4 perf_login.json（10/20/50 并发 701.9/533.4/536.0，20 后见顶约 530）、M5 perf_room.json（P99 未验证）。未达标主动报：M6 调优仅 +4.6% 未到 1.30（Q-001）、M8 1935 行未到 3000（Q-002）、KCP 未做丢包注入端到端（Q-020）。</pre></div><label class="check-item">  <input type="checkbox" class="rescue-check" data-task-id="t_fb8991457b" />  <div><span>把 M1-M8 出处与三项未验证/未达标过一遍</span> <span class="code-tag">08_测试/基线指标验证表.md:L9-L22</span></div></label></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: L1 -> L2 -> L3 Flip Cards -->
+    <section class="view-pane" id="view-qa">
+      <div class="pane-header">
+        <div>
+          <h2 class="pane-title">面试官 L1 → L2 → L3 连环追问翻转卡</h2>
+          <span class="pane-sub">点击卡片翻转查看「高危踩坑答法 vs 稳妥高分答法」，全部绑定真实源码行号</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type='button' class='btn btn-sm' id='toggle-all-qa'>全部展开</button>
+          <button type="button" class="btn btn-sm btn-primary" data-jump-tab="view-pitch">去看 3 分钟口述稿 →</button>
+        </div>
+      </div>
+      <div class="qa-grid"><div class="qa-card flipped">  <div class="qa-front">    <div class="qa-meta"><span class="qa-lvl lvl-l1">L1 摸底</span>      <span class="qa-mod">epoll Reactor</span><span class="qa-hint">收起答法对照 ▲</span></div>    <p class="qa-q">“你的 one-loop-per-thread Reactor 怎么组织的？gateway 的连接具体跑在哪个线程？”</p>  </div>  <div class="qa-back">    <div class="qa-cols">      <div class="qa-box bad"><div class="qa-box-lbl">高危踩坑答法（面试易挂）</div><div>所有服务都跑在 worker 线程的 EventLoop 上，round-robin 分发，完全异步。</div></div>      <div class="qa-box good"><div class="qa-box-lbl">稳妥高分答法（绑定代码事实）</div><div>net 库这层是标准的：TcpServer 建 worker EventLoop 线程，accept 线程 accept4 后用 fetch_add round-robin 选 loop（TcpServer.cpp:L52-L56,L77-L79）；echo_server 在连接回调里 new Channel 并 updateChannel 挂到对应 loop，读事件由 worker 的 epoll_wait 分发（echo_server.cpp:L43-L71）。但我要如实说：game_gateway 为了快速打通登录，连接回调里用了同步阻塞 read 循环且没挂 Channel（main_gateway.cpp:L56-L106），onConn_ 在 accept 线程同步执行，所以 gateway 当前不是全异步，worker loops 对它空转；这是已登记技术债，改造就是仿 echo 把连接 Channel 化，再把同步 MySQL/Redis 调用池化或异步化。</div></div>    </div>    <div class="qa-ref">真实源码锚点：TcpServer.cpp:L61-L82 · echo_server.cpp:L43-L71 · main_gateway.cpp:L56-L106</div>  </div></div>
+<div class="qa-card">  <div class="qa-front">    <div class="qa-meta"><span class="qa-lvl lvl-l2">L2 并发与内存模型</span>      <span class="qa-mod">SPSC 无锁队列</span><span class="qa-hint">点击翻转看高分答法 ▼</span></div>    <p class="qa-q">“无锁环形队列为什么不会丢消息？head/tail 的内存序怎么配？alignas(64) 解决什么？”</p>  </div>  <div class="qa-back">    <div class="qa-cols">      <div class="qa-box bad"><div class="qa-box-lbl">高危踩坑答法（面试易挂）</div><div>用了 atomic 就天然线程安全，alignas 是为了对齐好看。</div></div>      <div class="qa-box good"><div class="qa-box-lbl">稳妥高分答法（绑定代码事实）</div><div>这是单生产者单消费者队列：生产者只写 head、消费者只写 tail。push 时先 relaxed 读 head、acquire 读 tail 判断满，写入 slots 后 release 推进 head（LockfreeQueue.h:L24-L35）；pop 对称地 acquire 读 head、release 推进 tail（L38-L48），release/acquire 配对保证 slots 数据对另一线程可见。head 和 tail 分别 alignas(64) 落在不同缓存行，避免两个核频繁写不同索引时的伪共享（L55-L57）。压测百万条 push/pop 零丢失、1220 万条/s（m2 日志），但要说明这是纯内存对账，不含 AsyncLogger 后台写盘耗时。</div></div>    </div>    <div class="qa-ref">真实源码锚点：include/log/LockfreeQueue.h:L24-L58 · reports/m2_bench_queue.log:L1-L7</div>  </div></div>
+<div class="qa-card">  <div class="qa-front">    <div class="qa-meta"><span class="qa-lvl lvl-l2">L2 安全</span>      <span class="qa-mod">鉴权与越权</span><span class="qa-hint">点击翻转看高分答法 ▼</span></div>    <p class="qa-q">“伪造 token、拿 A 的 token 配 B 的 uid、SQL 注入分别怎么防？FrameInput 为什么没鉴权？”</p>  </div>  <div class="qa-back">    <div class="qa-cols">      <div class="qa-box bad"><div class="qa-box-lbl">高危踩坑答法（面试易挂）</div><div>我们所有消息都校验 token，SQL 也都防住了，没有安全问题。</div></div>      <div class="qa-box good"><div class="qa-box-lbl">稳妥高分答法（绑定代码事实）</div><div>建房/进房/重连三类消息都调 checkToken：用声明 uid 查 Redis session:{uid} 并与请求 token 常量比较，不匹配返 1003（main_battle.cpp:L32-L38,L112,L138,L176）；渗透实测伪造 token、token-uid 不匹配全部 1003（penetration_probe.log P-3/P-4）。登录 SQL 用 mysql_stmt 预处理参数绑定（MysqlConn.cpp:L28-L40），8 条注入载荷都只得到 1001 用户不存在。但 FrameInput 分支目前确实没调 checkToken、proto 帧也没有 token 字段（main_battle.cpp:L163-L172），渗透 P-6 实测无拒绝回包，已记 Q-017 P2 deferred，修复要给帧加 token 并校验 sess-&gt;uid 是房间成员；我不会说它已修。</div></div>    </div>    <div class="qa-ref">真实源码锚点：main_battle.cpp:L32-L38,L110-L172 · MysqlConn.cpp:L26-L46 · penetration_probe.log P-2/P-3/P-6</div>  </div></div>
+<div class="qa-card">  <div class="qa-front">    <div class="qa-meta"><span class="qa-lvl lvl-l3">L3 性能与边界</span>      <span class="qa-mod">压测口径</span><span class="qa-hint">点击翻转看高分答法 ▼</span></div>    <p class="qa-q">“登录 701 TPS、长连 1000 是怎么压的？为什么 20 并发后反而掉到 530？”</p>  </div>  <div class="qa-back">    <div class="qa-cols">      <div class="qa-box bad"><div class="qa-box-lbl">高危踩坑答法（面试易挂）</div><div>本机压的，生产应该更高；530 是波动。</div></div>      <div class="qa-box good"><div class="qa-box-lbl">稳妥高分答法（绑定代码事实）</div><div>环境是 WSL2 本机回环、16GB，压测客户端是 Python 多线程和自研 C++ stress_client，每档 10 秒。perf_login.json 显示 10/20/50 并发 TPS 701.9/533.4/536.0、错误率 0，RT 从 14.24ms 涨到 37.54/93.68ms——这是典型的回调内同步 MySQL/Redis 访问 + 单 accept 线程串行处理在并发上来后排队，TPS 见顶约 530，不是波动。长连 M1 用 echo_server（真 Reactor 路径）1000 连接 300 秒断开 0、RSS 仅 +236KB。所有数字只代表本机回环，不代表生产；M6 调优实验比值 1.046 未达 1.30 基线，也如实记了技术债 Q-001。</div></div>    </div>    <div class="qa-ref">真实源码锚点：reports/perf_login.json:L4-L43 · 基线指标验证表.md:L9-L16 · perf-report.md §4</div>  </div></div></div>
+    </section>
+
+    <!-- VIEW 4: 3-Min Pitch & 8-Dim Engineering Base -->
+    <section class="view-pane" id="view-pitch">
+      <div class="card-panel">
+        <div class="pane-header">
+          <div>
+            <h2 class="pane-title">3 分钟真实项目介绍口述逐字稿</h2>
+            <span class="pane-sub">约 2.5~3 分钟 · 约 818 字 · 严禁写入代码未实现机制</span>
+          </div>
+          <button type='button' class='btn btn-sm btn-brand' data-copy-target='pitch-full-text'>一键复制完整逐字稿</button>
+        </div>
+        <div class="pitch-grid"><div class="pitch-card">  <div class="pitch-head"><strong>第 1 幕 · 项目定位</strong><span class="pitch-dur">30s</span></div>  <p class="pitch-body">这是我为应聘 C++ 游戏服务端岗做的纯后端骨架，WSL2 Ubuntu 单机、16G 内存，不含前端和战斗数值。目标是把网络、并发、内存安全和协议这些基本功在本机回环自验：登录网关走 TCP+Protobuf+MySQL+Redis，战斗服走 UDP+自研最小 KCP，支持房间、帧广播和断线重连。</p>  <div class="pitch-anchor">结构与代码锚点：10_交付/简历项目描述.md · 01_项目基线说明书.md</div></div><div class="pitch-card">  <div class="pitch-head"><strong>第 2 幕 · 核心实现</strong><span class="pitch-dur">60s</span></div>  <p class="pitch-body">网络库是手写的 epoll LT one-loop-per-thread Reactor，EventLoop、TcpServer、Channel、Buffer 一套，accept 线程 round-robin 选 worker；echo_server 是标准异步用法。日志用 SPSC 无锁环形队列，atomic 配 acquire/release 内存序、head/tail 各占一个 64 字节缓存行防伪共享，后台线程批量刷盘。网关用 Protobuf 编解码、MySQL 预处理查用户、Redis 写两小时 session；战斗服集成自研最小 KCP 会话封装，100 毫秒协程定时广播，重连时回放最近 100 条帧历史。</p>  <div class="pitch-anchor">结构与代码锚点：EventLoop.cpp:L22-L38 · LockfreeQueue.h:L24-L58 · main_battle.cpp:L42-L70,L174-L201</div></div><div class="pitch-card">  <div class="pitch-head"><strong>第 3 幕 · 测试与安全</strong><span class="pitch-dur">60s</span></div>  <p class="pitch-body">测试是四层 pytest 51 条，49 passed、2 条 xfailed、0 failed，P0 回归 7 条全绿；内存安全跑了 ASan 和 Valgrind，零 error、definitely lost 为 0；渗透探针 34 项全部符合预期，包括伪造 token、水平越权和 8 条 SQL 注入。安全扫描 P0/P1 清零，P2/P3 共 13 条全部登记 deferred，比如 FrameInput 帧入口还没鉴权、密码是单轮 SHA-256、Redis 没密码，这些我在诚实边界里原样写了。</p>  <div class="pitch-anchor">结构与代码锚点：full_run_final.log:L21 · vg_summary.txt · penetration_probe.log · 安全扫描报告.md</div></div><div class="pitch-card">  <div class="pitch-head"><strong>第 4 幕 · 实测与边界</strong><span class="pitch-dur">30s</span></div>  <p class="pitch-body">性能数字都有原始日志：1000 长连 300 秒零断开、RSS 只涨 236KB；无锁队列百万条零丢失、每秒 1220 万条；登录 10 并发 701 TPS；49 人进房、重连 1.3 毫秒。我也主动说三个没做好的：网关当前是阻塞回调模型、20 并发后 TPS 见顶约 530；调优收益只有 4.6% 未达基线；广播应用层 P99 和 KCP 弱网注入没验证。这些是下一步迭代方向。</p>  <div class="pitch-anchor">结构与代码锚点：m1_stress_echo.log · m2_bench_queue.log · perf_login.json · perf_room.json · 基线指标验证表.md:L13-L16</div></div></div><pre id="pitch-full-text" style="display:none">这是我为应聘 C++ 游戏服务端岗做的纯后端骨架，WSL2 Ubuntu 单机、16G 内存，不含前端和战斗数值。目标是把网络、并发、内存安全和协议这些基本功在本机回环自验：登录网关走 TCP+Protobuf+MySQL+Redis，战斗服走 UDP+自研最小 KCP，支持房间、帧广播和断线重连。
+
+网络库是手写的 epoll LT one-loop-per-thread Reactor，EventLoop、TcpServer、Channel、Buffer 一套，accept 线程 round-robin 选 worker；echo_server 是标准异步用法。日志用 SPSC 无锁环形队列，atomic 配 acquire/release 内存序、head/tail 各占一个 64 字节缓存行防伪共享，后台线程批量刷盘。网关用 Protobuf 编解码、MySQL 预处理查用户、Redis 写两小时 session；战斗服集成自研最小 KCP 会话封装，100 毫秒协程定时广播，重连时回放最近 100 条帧历史。
+
+测试是四层 pytest 51 条，49 passed、2 条 xfailed、0 failed，P0 回归 7 条全绿；内存安全跑了 ASan 和 Valgrind，零 error、definitely lost 为 0；渗透探针 34 项全部符合预期，包括伪造 token、水平越权和 8 条 SQL 注入。安全扫描 P0/P1 清零，P2/P3 共 13 条全部登记 deferred，比如 FrameInput 帧入口还没鉴权、密码是单轮 SHA-256、Redis 没密码，这些我在诚实边界里原样写了。
+
+性能数字都有原始日志：1000 长连 300 秒零断开、RSS 只涨 236KB；无锁队列百万条零丢失、每秒 1220 万条；登录 10 并发 701 TPS；49 人进房、重连 1.3 毫秒。我也主动说三个没做好的：网关当前是阻塞回调模型、20 并发后 TPS 见顶约 530；调优收益只有 4.6% 未达基线；广播应用层 P99 和 KCP 弱网注入没验证。这些是下一步迭代方向。</pre>
+      </div>
+
+      <div class="card-panel">
+        <div class="pane-header">
+          <div>
+            <h2 class="pane-title">8 维 AI 工程化底座雷达与明细</h2>
+            <span class="pane-sub">悬停雷达顶点查看分数，点击高亮右侧对应维度</span>
+          </div>
+        </div>
+        <div class="base-grid">
+          <div style="text-align:center">
+            <svg class="radar-svg" viewBox="0 0 440 370" role="img" aria-label="8 维 AI 工程能力雷达图">
+<polygon points="220.0,158.0 239.1,165.9 247.0,185.0 239.1,204.1 220.0,212.0 200.9,204.1 193.0,185.0 200.9,165.9" class="radar-ring" />
+<polygon points="220.0,131.0 258.2,146.8 274.0,185.0 258.2,223.2 220.0,239.0 181.8,223.2 166.0,185.0 181.8,146.8" class="radar-ring" />
+<polygon points="220.0,104.0 277.3,127.7 301.0,185.0 277.3,242.3 220.0,266.0 162.7,242.3 139.0,185.0 162.7,127.7" class="radar-ring" />
+<polygon points="220.0,77.0 296.4,108.6 328.0,185.0 296.4,261.4 220.0,293.0 143.6,261.4 112.0,185.0 143.6,108.6" class="radar-ring" />
+<line x1="220.0" y1="185.0" x2="220.0" y2="77.0" class="radar-axis" />
+<text x="220.0" y="48.9" dy="-4" text-anchor="middle" class="radar-label">AI链路 0</text>
+<line x1="220.0" y1="185.0" x2="296.4" y2="108.6" class="radar-axis" />
+<text x="316.2" y="88.8" dy="-4" text-anchor="start" class="radar-label">工具容错 72</text>
+<line x1="220.0" y1="185.0" x2="328.0" y2="185.0" class="radar-axis" />
+<text x="356.1" y="185.0" dy="4" text-anchor="start" class="radar-label">RAG检索 0</text>
+<line x1="220.0" y1="185.0" x2="296.4" y2="261.4" class="radar-axis" />
+<text x="316.2" y="281.2" dy="13" text-anchor="start" class="radar-label">持久化 70</text>
+<line x1="220.0" y1="185.0" x2="220.0" y2="293.0" class="radar-axis" />
+<text x="220.0" y="321.1" dy="13" text-anchor="middle" class="radar-label">流式/确认 74</text>
+<line x1="220.0" y1="185.0" x2="143.6" y2="261.4" class="radar-axis" />
+<text x="123.8" y="281.2" dy="13" text-anchor="end" class="radar-label">评测监控 90</text>
+<line x1="220.0" y1="185.0" x2="112.0" y2="185.0" class="radar-axis" />
+<text x="83.9" y="185.0" dy="4" text-anchor="end" class="radar-label">规范安全 58</text>
+<line x1="220.0" y1="185.0" x2="143.6" y2="108.6" class="radar-axis" />
+<text x="123.8" y="88.8" dy="-4" text-anchor="end" class="radar-label">业务约束 80</text>
+<polygon points="220.0,185.0 275.0,130.0 220.0,185.0 273.5,238.5 220.0,264.9 151.3,253.7 157.4,185.0 158.9,123.9" class="radar-area" />
+<circle cx="220.0" cy="185.0" r="5" class="radar-dot tone-crit" data-dim="1" data-name="1. 核心 AI 链路深度" data-status="不适用" data-score="0" />
+<circle cx="275.0" cy="130.0" r="5" class="radar-dot tone-mid" data-dim="2" data-name="2. 输出解析与工具容错" data-status="通过" data-score="72" />
+<circle cx="220.0" cy="185.0" r="5" class="radar-dot tone-crit" data-dim="3" data-name="3. 检索与知识落地" data-status="不适用" data-score="0" />
+<circle cx="273.5" cy="238.5" r="5" class="radar-dot tone-mid" data-dim="4" data-name="4. 数据与记忆持久化" data-status="通过" data-score="70" />
+<circle cx="220.0" cy="264.9" r="5" class="radar-dot tone-mid" data-dim="5" data-name="5. 流式体验与人工确认" data-status="通过" data-score="74" />
+<circle cx="151.3" cy="253.7" r="5" class="radar-dot tone-ok" data-dim="6" data-name="6. 评测与可观测性" data-status="通过" data-score="90" />
+<circle cx="157.4" cy="185.0" r="5" class="radar-dot tone-warn" data-dim="7" data-name="7. 工程规范与安全底线" data-status="薄弱" data-score="58" />
+<circle cx="158.9" cy="123.9" r="5" class="radar-dot tone-ok" data-dim="8" data-name="8. 业务真实感与场景约束" data-status="通过" data-score="80" />
+</svg>
+            <div class="radar-tip" id="radar-tip">悬停雷达顶点查看分数，点击定位明细</div>
+          </div>
+          <div>
+            <table class="dim-table">
+              <thead><tr><th style="width:24%">维度</th><th style="width:15%">状态</th><th style="width:31%">代码实据</th><th style="width:30%">风险与补救</th></tr></thead>
+              <tbody><tr id="dim-1">  <td><strong>1. 核心 AI 链路深度</strong></td>  <td><span class="pill pill-muted">不适用 · 0</span></td>  <td>纯 C++ 游戏服务端骨架，全仓无 LLM/Agent/模型调用；岗位方向为 C++ 游戏服务端</td>  <td><div>不要硬套 AI 工程话术，面试聚焦网络与并发</div><div style="margin-top:4px;color:var(--emerald)"><strong>补救：</strong>被问 AI 就直说本项目不涉及，展示 C++ 后端基本功</div></td></tr><tr id="dim-2">  <td><strong>2. 输出解析与工具容错</strong></td>  <td><span class="pill pill-pass">通过 · 72</span></td>  <td>Protobuf ParseFromArray 失败即断连（main_gateway.cpp:L70-L74）；battle 各消息分支解析；渗透 P-7 畸形包/空 body/超长用户名不崩溃且服务存活</td>  <td><div>无 AI 结构化输出/Tool Calling 场景；KCP 解包失败回退裸 socket 回调（KcpSession.cpp:L40-L54）需能解释兼容设计</div><div style="margin-top:4px;color:var(--emerald)"><strong>补救：</strong>按协议解析容错口径答，不虚构 schema 校验框架</div></td></tr><tr id="dim-3">  <td><strong>3. 检索与知识落地</strong></td>  <td><span class="pill pill-muted">不适用 · 0</span></td>  <td>无向量库/RAG/文档检索；房间帧历史是内存环形缓冲而非知识检索</td>  <td><div>不要把帧历史回放说成 RAG</div><div style="margin-top:4px;color:var(--emerald)"><strong>补救：</strong>直接说明不涉及</div></td></tr><tr id="dim-4">  <td><strong>4. 数据与记忆持久化</strong></td>  <td><span class="pill pill-pass">通过 · 70</span></td>  <td>MySQL 预处理 + users 表（MysqlConn.cpp:L26-L82、sql/schema.sql）；Redis session TTL 7200（main_gateway.cpp:L93）；thread_local 连接（MysqlConn.cpp:L84-L88）</td>  <td><div>无连接池、回调内同步 DB/Redis；房间/成员/帧历史纯内存重启即丢（Q-013，诚实边界已写）</div><div style="margin-top:4px;color:var(--emerald)"><strong>补救：</strong>口径：demo 定位，连接池与房间态落 Redis 是明确后续项</div></td></tr><tr id="dim-5">  <td><strong>5. 流式体验与人工确认</strong></td>  <td><span class="pill pill-pass">通过 · 74</span></td>  <td>UDP/KCP 100ms 定时帧广播（main_battle.cpp:L42-L70）、断线重连历史回放（L174-L201）、超时会话 UAF 摘除（L81-L89）；无高风险写操作人工确认场景</td>  <td><div>广播应用层 P99 未验证（perf_room.json:L27）；KCP 弱网可靠性未注入测试</div><div style="margin-top:4px;color:var(--emerald)"><strong>补救：</strong>主动区分已测的重连时延/CPU 与未测的广播 P99</div></td></tr><tr id="dim-6">  <td><strong>6. 评测与可观测性</strong></td>  <td><span class="pill pill-pass">通过 · 90</span></td>  <td>51 pytest（49 passed/2 xfail）+ P0 7/7 + 四层目录；ASan/Valgrind 摘要；M1-M8 基线表含未达标项；perf 原始 JSON/log 齐全；34/34 渗透探针</td>  <td><div>无结构化日志/trace（prescan 26 处 print，主要在测试脚本）；perf 为自研客户端</div><div style="margin-top:4px;color:var(--emerald)"><strong>补救：</strong>强调证据链可复跑（p0_runner.py 自包含拉起服务），不夸大观测体系</div></td></tr><tr id="dim-7">  <td><strong>7. 工程规范与安全底线</strong></td>  <td><span class="pill pill-warn">薄弱 · 58</span></td>  <td>prescan 硬编码密钥 0、.env.example.template 存在；安全 P0/P1=0 但 P2×6/P3×7 deferred：root 空密码硬编码（MysqlConn.cpp:L86）、Redis 无密码（渗透 P-5）、0.0.0.0（main_gateway.cpp:L108）、单轮 SHA-256（L85）、FrameInput 未鉴权（main_battle.cpp:L163-L172）</td>  <td><div>若声称「安全无短板」会被渗透证据戳穿；标准 .env.example 文件名缺失被 prescan 标记</div><div style="margin-top:4px;color:var(--emerald)"><strong>补救：</strong>背 deferred 清单与修复顺序；面试主动报边界</div></td></tr><tr id="dim-8">  <td><strong>8. 业务真实感与场景约束</strong></td>  <td><span class="pill pill-pass">通过 · 80</span></td>  <td>建房/进房/重连 token-uid 绑定（main_battle.cpp:L32-L38）、50 人满员阈值（L152）、房间成员表与帧历史、SQL 注入与水平越权拦截、错误码 1001/1003/2001/2002 契约</td>  <td><div>不含战斗数值/匹配/支付，业务深度限于房间与帧同步骨架</div><div style="margin-top:4px;color:var(--emerald)"><strong>补救：</strong>定位为服务端基建骨架，不吹完整游戏业务</div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="scope-tags">
+          <strong>已审阅：</strong><span class="code-tag">05_代码/backend/CMakeLists.txt</span><span class="code-tag">05_代码/backend/src/net/EventLoop.cpp</span><span class="code-tag">05_代码/backend/src/net/TcpServer.cpp</span><span class="code-tag">05_代码/backend/src/tools/echo_server.cpp</span><span class="code-tag">05_代码/backend/src/gateway/main_gateway.cpp</span><span class="code-tag">05_代码/backend/src/battle/main_battle.cpp</span><span class="code-tag">05_代码/backend/src/battle/KcpSession.cpp</span><span class="code-tag">05_代码/backend/include/battle/CoroTask.h</span><span class="code-tag">05_代码/backend/include/log/LockfreeQueue.h</span><span class="code-tag">05_代码/backend/src/log/AsyncLogger.cpp</span><span class="code-tag">05_代码/backend/src/db/MysqlConn.cpp</span><span class="code-tag">05_代码/backend/proto/game.proto</span><span class="code-tag">05_代码/backend/third_party/kcp/ikcp.c</span><span class="code-tag">08_测试/基线指标验证表.md</span><span class="code-tag">08_测试/qa-automation/reports/full_run_final.log</span><span class="code-tag">08_测试/qa-automation/reports/p0_run_rerun.txt</span><span class="code-tag">08_测试/qa-automation/reports/perf_login.json</span><span class="code-tag">08_测试/qa-automation/reports/perf_room.json</span><span class="code-tag">08_测试/qa-automation/reports/m1_stress_echo.log</span><span class="code-tag">08_测试/qa-automation/reports/m2_bench_queue.log</span><span class="code-tag">08_测试/qa-automation/reports/asan_summary.txt</span><span class="code-tag">08_测试/qa-automation/reports/vg_summary.txt</span><span class="code-tag">08.5_安全扫描/docs/安全扫描报告.md</span><span class="code-tag">08.5_安全扫描/evidence/penetration_probe.log</span><span class="code-tag">06.5_契约/契约校验记录.md</span>
+          <span style="margin-left:8px"><strong>未覆盖：</strong>backend/.env 按安全规则不读取（项目另有 .env.example.template 模板）、09_验收/最终验收清单与报告.md 仅以映射表引用，未逐节重读；数字以 reports/ 原始日志为准、KCP 丢包/乱序注入端到端未验证（项目诚实边界已写明，Q-020）</span>
+        </div>
+      </div>
+
+      <div class="card-panel"><div class="pane-header"><h3 class="pane-title">延伸学习对照入口</h3></div><div class="ref-list"><a class="ref-link" href="https://ai.codenice.cn/interview?direction=backend&amp;module=database&amp;utm_source=github&amp;utm_medium=report&amp;utm_campaign=ai_project_grill" target="_blank" rel="noopener noreferrer"><span>数据库</span><strong>数据库题库</strong></a><a class="ref-link" href="https://ai.codenice.cn/interview?direction=backend&amp;module=api_auth&amp;utm_source=github&amp;utm_medium=report&amp;utm_campaign=ai_project_grill" target="_blank" rel="noopener noreferrer"><span>接口鉴权</span><strong>接口与鉴权题库</strong></a><a class="ref-link" href="https://ai.codenice.cn/interview?module=engineering&amp;utm_source=github&amp;utm_medium=report&amp;utm_campaign=ai_project_grill" target="_blank" rel="noopener noreferrer"><span>工程化</span><strong>AI 工程化题库</strong></a></div></div>
+    </section>
+
+    <footer class="footer">
+      <span>ai-project-grill · 交互式 AI 求职面试作战台</span>
+      <span>本地只读生成 · 零外链 · 未修改目标仓库任何文件</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+(function () {
+  var root = document.documentElement;
+  var slug = document.body.getAttribute('data-project-slug') || 'default';
+
+  // Theme toggle
+  var themeBtn = document.getElementById('theme-toggle');
+  var themeLabel = document.getElementById('theme-label');
+  function syncThemeBtn() {
+    var cur = root.getAttribute('data-theme') || 'light';
+    if (themeLabel) themeLabel.textContent = cur === 'dark' ? '亮色工作台' : '暗色终端';
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('pg-theme', next); } catch (e) {}
+      syncThemeBtn();
+    });
+  }
+
+  // Workspace Tabs & All-in-One Toggle
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+  var panes = Array.prototype.slice.call(document.querySelectorAll('.view-pane'));
+  var allBtn = document.getElementById('toggle-all-views');
+  function activateTab(id) {
+    document.body.classList.remove('all-views');
+    if (allBtn) allBtn.textContent = '全览模式';
+    tabBtns.forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === id); });
+    panes.forEach(function (p) { p.classList.toggle('active', p.id === id); });
+  }
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () { activateTab(btn.getAttribute('data-tab')); });
+  });
+  document.querySelectorAll('[data-jump-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activateTab(btn.getAttribute('data-jump-tab'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  if (allBtn) {
+    allBtn.addEventListener('click', function () {
+      var isAll = document.body.classList.toggle('all-views');
+      allBtn.textContent = isAll ? '返回分屏模式' : '全览模式';
+    });
+  }
+
+  // Split-Screen Resume <-> IDE Inspector Linking
+  var resumeItems = Array.prototype.slice.call(document.querySelectorAll('.resume-item[data-ev-id]'));
+  var evPanels = Array.prototype.slice.call(document.querySelectorAll('.evidence-panel'));
+  resumeItems.forEach(function (item) {
+    item.addEventListener('click', function () {
+      var targetId = item.getAttribute('data-ev-id');
+      resumeItems.forEach(function (x) { x.classList.toggle('selected', x === item); });
+      evPanels.forEach(function (p) { p.classList.toggle('active', p.id === targetId); });
+    });
+  });
+
+  // Resume Sheet Mode Switch (Bluff Audit vs Before/After Diff)
+  var sheet = document.getElementById('resume-sheet');
+  var modeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-sheet-mode]'));
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var mode = b.getAttribute('data-sheet-mode');
+      modeBtns.forEach(function (x) { x.classList.toggle('active', x === b); });
+      if (sheet) sheet.classList.toggle('diff-mode', mode === 'diff');
+    });
+  });
+
+  // Clipboard + Toast
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+  }
+  function fallbackCopy(text, onDone) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); onDone(); } catch (e) { showToast('复制失败，请手动选中'); }
+    document.body.removeChild(ta);
+  }
+  function copyText(text, btn) {
+    function markDone() {
+      showToast('已复制到剪贴板');
+      if (btn) {
+        var old = btn.textContent;
+        btn.textContent = '✓ 已复制';
+        setTimeout(function () { btn.textContent = old; }, 1400);
+      }
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(markDone).catch(function () { fallbackCopy(text, markDone); });
+    } else {
+      fallbackCopy(text, markDone);
+    }
+  }
+  document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.getElementById(btn.getAttribute('data-copy-target'));
+      if (target) copyText(target.textContent.trim(), btn);
+    });
+  });
+  document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      copyText(btn.getAttribute('data-copy-text') || '', btn);
+    });
+  });
+
+  // L1-L3 Flip Cards
+  var qaCards = Array.prototype.slice.call(document.querySelectorAll('.qa-card'));
+  qaCards.forEach(function (card) {
+    var front = card.querySelector('.qa-front');
+    if (front) {
+      front.addEventListener('click', function () {
+        var flipped = card.classList.toggle('flipped');
+        var hint = card.querySelector('.qa-hint');
+        if (hint) hint.textContent = flipped ? '收起答法对照 ▲' : '点击翻转看高分答法 ▼';
+      });
+    }
+  });
+  var toggleAllQa = document.getElementById('toggle-all-qa');
+  if (toggleAllQa) {
+    toggleAllQa.addEventListener('click', function () {
+      var open = qaCards.some(function (c) { return !c.classList.contains('flipped'); });
+      qaCards.forEach(function (c) {
+        c.classList.toggle('flipped', open);
+        var hint = c.querySelector('.qa-hint');
+        if (hint) hint.textContent = open ? '收起答法对照 ▲' : '点击翻转看高分答法 ▼';
+      });
+      toggleAllQa.textContent = open ? '全部收起' : '全部展开';
+    });
+  }
+
+  // 3-Day Rescue Board Persistence
+  var storageKey = 'pg-rescue-' + slug;
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch (e) { saved = {}; }
+  var checks = Array.prototype.slice.call(document.querySelectorAll('.rescue-check'));
+  var progText = document.getElementById('rescue-progress');
+  var progBadge = document.getElementById('rescue-tab-badge');
+  var progFill = document.getElementById('rescue-progress-fill');
+  function updateProgress() {
+    var done = checks.filter(function (c) { return c.checked; }).length;
+    var total = checks.length;
+    if (progText) progText.textContent = '已完成 ' + done + ' / ' + total + ' 项（自动保存在本地浏览器）';
+    if (progBadge) progBadge.textContent = done + '/' + total;
+    if (progFill) progFill.style.width = (total ? Math.round(done * 100 / total) : 0) + '%';
+  }
+  checks.forEach(function (cb) {
+    var id = cb.getAttribute('data-task-id');
+    if (saved[id]) { cb.checked = true; cb.closest('.check-item').classList.add('done'); }
+    cb.addEventListener('change', function () {
+      saved[id] = cb.checked;
+      cb.closest('.check-item').classList.toggle('done', cb.checked);
+      try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (e) {}
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Radar hover & jump
+  var tip = document.getElementById('radar-tip');
+  document.querySelectorAll('.radar-dot').forEach(function (dot) {
+    dot.addEventListener('mouseenter', function () {
+      if (tip) tip.textContent = dot.getAttribute('data-name') + ' · ' + dot.getAttribute('data-status') + ' (' + dot.getAttribute('data-score') + '分)';
+    });
+    dot.addEventListener('click', function () {
+      var row = document.getElementById('dim-' + dot.getAttribute('data-dim'));
+      if (row) {
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        row.classList.add('flash');
+        setTimeout(function () { row.classList.remove('flash'); }, 900);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

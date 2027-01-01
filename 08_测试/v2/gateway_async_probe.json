@@ -1,0 +1,58 @@
+{
+  "target": "gateway async model T-01",
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "complete_packet_login_ok",
+      "ok": true,
+      "detail": "code=0 uid=1 token_len=64 msg=ok"
+    },
+    {
+      "name": "half_packet_not_processed_early",
+      "ok": true,
+      "detail": "early_bytes=0"
+    },
+    {
+      "name": "half_packet_login_ok_after_tail",
+      "ok": true,
+      "detail": "code=0 uid=2"
+    },
+    {
+      "name": "pipelined_two_requests_two_responses",
+      "ok": true,
+      "detail": "e1= e2= uid1=1 uid2=2"
+    },
+    {
+      "name": "business_error_user_not_found_1001",
+      "ok": true,
+      "detail": "code=1001 msg=user not found"
+    },
+    {
+      "name": "business_error_wrong_password_1002",
+      "ok": true,
+      "detail": "code=1002 msg=wrong password"
+    },
+    {
+      "name": "invalid_len_zero_closes",
+      "ok": true,
+      "detail": "server closed connection"
+    },
+    {
+      "name": "invalid_len_too_large_closes",
+      "ok": true,
+      "detail": "server closed connection"
+    },
+    {
+      "name": "malformed_protobuf_closes",
+      "ok": true,
+      "detail": "server closed connection"
+    },
+    {
+      "name": "concurrent_50_short_conn_logins",
+      "ok": true,
+      "detail": "ok=50/50 errs=[]"
+    }
+  ]
+}

@@ -87,6 +87,10 @@ target_link_libraries(battle_server PRIVATE net log db kcp protobuf::libprotobuf
 target_include_directories(battle_server PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 target_compile_options(battle_server PRIVATE -fcoroutines)  # g++11 协程实验开关
 
+# ============ v2_probe（迭代 v2 T-01 探针：ConnectionPool + EventLoop runInLoop） ============
+add_executable(v2_probe src/tools/v2_probe.cpp)
+target_link_libraries(v2_probe PRIVATE net db)
+
 # ============ 后续可执行文件占位（开发时逐步打开） ============
 # add_executable(bench_queue src/tools/bench_queue.cpp)
 # target_link_libraries(bench_queue PRIVATE net log)

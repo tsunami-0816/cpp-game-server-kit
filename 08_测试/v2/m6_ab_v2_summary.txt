@@ -1,0 +1,22 @@
+m6_ab_v2.sh: line 9: 24161 Killed                  setsid bash -c "ulimit -n 65535; exec '$BIN/$exe' 8000" > /tmp/ab_v2_srv.log 2>&1 < /dev/null
+=== BASELINE ===
+中途断开: 0
+QPS: 86197 回显/s
+平均延迟: 11.115 ms
+中途断开: 0
+QPS: 85557 回显/s
+平均延迟: 11.21 ms
+中途断开: 0
+QPS: 86292 回显/s
+平均延迟: 11.154 ms
+m6_ab_v2.sh: line 29: 24560 Killed                  setsid bash -c "ulimit -n 65535; exec '$BIN/$exe' 8000" > /tmp/ab_v2_srv.log 2>&1 < /dev/null
+=== OPTIMIZED ===
+中途断开: 0
+QPS: 89820 回显/s
+平均延迟: 10.668 ms
+中途断开: 0
+QPS: 89421 回显/s
+平均延迟: 10.701 ms
+中途断开: 0
+QPS: 89079 回显/s
+平均延迟: 10.769 ms

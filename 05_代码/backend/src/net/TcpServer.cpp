@@ -74,10 +74,16 @@ void TcpServer::acceptLoop() {
             std::cerr << "accept error: " << std::strerror(errno) << std::endl;
             break;
         }
-        // round-robin 选 worker loop
+        // round-robin 选 worker loop；v2：把新连接回调投递到该 worker loop 线程执行，
+        // accept 线程不再直接执行可能阻塞的 onConn_，避免阻塞 accept。
         int idx = next_round_robin_.fetch_add(1) % worker_num_;
         EventLoop* loop = worker_loops_[idx].get();
-        if (onConn_) onConn_(cfd, loop);
+        auto cb = onConn_;
+        if (cb) {
+            loop->runInLoop([cb = std::move(cb), cfd, loop]() { cb(cfd, loop); });
+        } else {
+            ::close(cfd);
+        }
     }
 }
 

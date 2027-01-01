@@ -15,6 +15,7 @@ namespace net {
 class TcpServer {
 public:
     // 新连接回调：参数是 (client_fd, 该连接所属的 EventLoop)
+    // v2：回调在该连接所属 worker EventLoop 线程执行（不再在 accept 线程阻塞执行）
     using ConnCallback = std::function<void(int client_fd, EventLoop* loop)>;
 
     TcpServer(uint16_t port, int worker_num = 3);

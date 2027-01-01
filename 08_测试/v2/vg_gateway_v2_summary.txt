@@ -1,0 +1,16 @@
+[gateway] DB connected
+[gateway] pool stats startup mysql(created=1,reused=0,idle=1,in_use=0) redis(created=1,reused=0,idle=1,in_use=0)
+[gateway] listening on 0.0.0.0:8001
+[gateway] new conn fd=14
+[gateway] new conn fd=15
+[gateway] new conn fd=14
+=== Valgrind gateway probe rc=0 ===
+[gateway] user1 login code=0 uid=1
+[gateway] wrong password code=1002
+[gateway] unknown user code=1001
+[probe] gateway path done
+=== Valgrind gateway summary ===
+==4164==    definitely lost: 0 bytes in 0 blocks
+==4164==    indirectly lost: 0 bytes in 0 blocks
+==4164== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+DEFINITELY_LOST_NONZERO_LINES=0

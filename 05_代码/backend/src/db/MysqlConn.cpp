@@ -81,10 +81,14 @@ std::optional<UserRow> MysqlConn::findUserByUsername(const std::string& username
     return out;
 }
 
-// thread_local 每线程一个连接
+std::unique_ptr<MysqlConn> makeDefaultMysqlConn() {
+    return std::make_unique<MysqlConn>("127.0.0.1", "root", "", "cpp_game");
+}
+
+// thread_local 每线程一个连接（保留给旧调用方兼容；v2 gateway 主路径走连接池）
 MysqlConn& threadLocalMysql() {
-    thread_local MysqlConn conn("127.0.0.1", "root", "", "cpp_game");
-    return conn;
+    thread_local std::unique_ptr<MysqlConn> conn = makeDefaultMysqlConn();
+    return *conn;
 }
 
 }  // namespace db
